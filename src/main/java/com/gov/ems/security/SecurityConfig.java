@@ -1,6 +1,5 @@
 package com.gov.ems.security;
 
-import jakarta.servlet.http.Cookie;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -67,36 +66,15 @@ public class SecurityConfig {
                     "/h2-console/**",
                     "/error"
                 ).permitAll()
-
+                
                 // Super Admin Only Endpoints
                 .requestMatchers("/api/admin/**", "/admin/**").hasRole("SUPER_ADMIN")
-
+                
                 // Department Admin & Super Admin Endpoints
                 .requestMatchers("/api/employees/**", "/employees/**", "/dashboard").hasAnyRole("DEPARTMENT_ADMIN", "SUPER_ADMIN")
-
+                
                 // Any other request must be authenticated
                 .anyRequest().authenticated()
-            )
-            // Tell Spring Security to use /signin as the login page (not /login)
-            .formLogin(form -> form
-                .loginPage("/signin")
-                .permitAll()
-            )
-            // Configure Spring Security logout: clear jwt_token cookie, invalidate session, redirect to /signin
-            .logout(logout -> logout
-                .logoutUrl("/logout")
-                .addLogoutHandler((request, response, authentication) -> {
-                    // Expire the JWT cookie
-                    Cookie jwtCookie = new Cookie("jwt_token", null);
-                    jwtCookie.setHttpOnly(true);
-                    jwtCookie.setPath("/");
-                    jwtCookie.setMaxAge(0);
-                    response.addCookie(jwtCookie);
-                })
-                .logoutSuccessUrl("/signin?logout")
-                .invalidateHttpSession(true)
-                .clearAuthentication(true)
-                .permitAll()
             )
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

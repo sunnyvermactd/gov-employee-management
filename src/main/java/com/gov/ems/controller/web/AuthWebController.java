@@ -113,6 +113,18 @@ public class AuthWebController {
         }
     }
 
+    @GetMapping("/logout")
+    public String processLogout(HttpServletResponse response, RedirectAttributes redirectAttributes) {
+        Cookie jwtCookie = new Cookie("jwt_token", null);
+        jwtCookie.setHttpOnly(true);
+        jwtCookie.setPath("/");
+        jwtCookie.setMaxAge(0);
+        response.addCookie(jwtCookie);
+
+        redirectAttributes.addFlashAttribute("successMessage", "Logged out successfully.");
+        return "redirect:/signin";
+    }
+
     @GetMapping("/forgot-password")
     public String showForgotPasswordPage() {
         return "auth/forgot-password";
