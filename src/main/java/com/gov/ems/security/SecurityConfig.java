@@ -34,50 +34,102 @@ public class SecurityConfig {
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+
         authProvider.setUserDetailsService(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
+
         return authProvider;
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration authConfig) throws Exception {
+
         return authConfig.getAuthenticationManager();
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
         http
             .csrf(AbstractHttpConfigurer::disable)
+
             .cors(AbstractHttpConfigurer::disable)
-            .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-            .authorizeHttpRequests(auth -> auth
-                // Public Web UI & API Endpoints
-                .requestMatchers(
-                    "/",
-                    "/signup",
-                    "/signin",
-                    "/forgot-password",
-                    "/logout",
-                    "/api/auth/**",
-                    "/css/**",
-                    "/js/**",
-                    "/images/**",
-                    "/h2-console/**",
-                    "/error"
-                ).permitAll()
-                
-                // Super Admin Only Endpoints
-                .requestMatchers("/api/admin/**", "/admin/**").hasRole("SUPER_ADMIN")
-                
-                // Department Admin & Super Admin Endpoints
-                .requestMatchers("/api/employees/**", "/employees/**", "/dashboard").hasAnyRole("DEPARTMENT_ADMIN", "SUPER_ADMIN")
-                
-                // Any other request must be authenticated
-                .anyRequest().authenticated()
+
+            .headers(headers -> headers
+                    .frameOptions(
+                            HeadersConfigurer.FrameOptionsConfig::sameOrigin
+                    )
             )
+
+            .sessionManagement(session -> session
+                    .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+            )
+
+            .authorizeHttpRequests(auth -> auth
+
+                    // ==============================
+                    // PUBLIC WEB UI & API
+                    // ==============================
+                    .requestMatchers(
+                            "/",
+                            "/signup",
+                            "/signin",
+                            "/forgot-password",
+                            "/logout",
+                            "/api/auth/**",
+                            "/css/**",
+                            "/js/**",
+                            "/images/**",
+                            "/h2-console/**",
+                            "/error"
+                    ).permitAll()
+
+                    // ==============================
+                    // SUPER ADMIN
+                    // ==============================
+                    .requestMatchers(
+                            "/api/admin/**",
+                            "/admin/**"
+                    ).hasRole("SUPER_ADMIN")
+
+                    // ==============================
+                    // DEPARTMENT ADMIN + SUPER ADMIN
+                    // ==============================
+                    .requestMatchers(
+                            "/api/employees/**",
+                            "/employees/**",
+                            "/dashboard"
+                    ).hasAnyRole(
+                            "DEPARTMENT_ADMIN",
+                            "SUPER_ADMIN"
+                    )
+
+                    // ==============================
+                    // EVERYTHING ELSE
+                    // ==============================
+                    .anyRequest().authenticated()
+            )
+
             .authenticationProvider(authenticationProvider())
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+            // JWT filter
+            .addFilterBefore(
+                    jwtAuthenticationFilter,
+                    UsernamePasswordAuthenticationFilter.class
+            )
+
+            // ==============================
+            // LOGOUT
+            // ==============================
+            .logout(logout -> logout
+                    .logoutUrl("/logout")
+                    .logoutSuccessUrl("/signin?logout")
+                    .invalidateHttpSession(true)
+                    .clearAuthentication(true)
+                    .deleteCookies("JSESSIONID", "jwt_token")
+                    .permitAll()
+            );
 
         return http.build();
     }
