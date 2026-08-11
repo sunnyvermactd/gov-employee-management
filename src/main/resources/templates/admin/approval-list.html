@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Department Admin Approvals')}"></head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('approvals')}"></div>
+
+    <main class="main-content">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Department Admin Registration Approvals</h3>
+                <p class="text-muted small mb-0">Approve or Reject Department Admin registration requests</p>
+            </div>
+        </div>
+
+        <div class="card-custom p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Applicant Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Department Requested</th>
+                        <th>Status</th>
+                        <th>Submitted Date</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="app : ${approvals}">
+                        <td th:text="${app.id}">1</td>
+                        <td class="fw-semibold" th:text="${app.userFullName}">Full Name</td>
+                        <td th:text="${app.userEmail}">email@example.com</td>
+                        <td th:text="${app.userMobileNo}">9876543210</td>
+                        <td><span class="badge bg-primary" th:text="${app.departmentName}">IT Department</span></td>
+                        <td>
+                            <span class="badge-status" th:classappend="${app.status}" th:text="${app.status}">PENDING</span>
+                        </td>
+                        <td th:text="${#temporals.format(app.createdAt, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td>
+                            <div class="d-flex gap-1" th:if="${app.status.name() == 'PENDING'}">
+                                <form th:action="@{'/admin/approvals/' + ${app.id} + '/approve'}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Approve</button>
+                                </form>
+                                <form th:action="@{'/admin/approvals/' + ${app.id} + '/reject'}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold"><i class="bi bi-x-circle-fill me-1"></i> Reject</button>
+                                </form>
+                            </div>
+                            <span th:if="${app.status.name() != 'PENDING'}" class="text-muted small" th:text="'By: ' + ${app.approvedByName != null ? app.approvedByName : 'Admin'}">Completed</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(approvals)}">
+                        <td colspan="8" class="text-center text-muted py-4">No registration approval requests found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('View Employee Profile')}"></head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('employees')}"></div>
+
+    <main class="main-content">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1" th:text="${employee.fullName}">Employee Name</h3>
+                <p class="text-muted small mb-0">Code: <strong class="text-primary" th:text="${employee.employeeCode}">EMP-001</strong> | Department: <strong th:text="${employee.departmentName}">IT</strong></p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{'/employees/' + ${employee.id} + '/edit'}" class="btn btn-warning"><i class="bi bi-pencil-fill me-1"></i> Edit Profile</a>
+                <a th:href="@{/employees}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to List</a>
+            </div>
+        </div>
+
+        <div class="card-custom p-4 mb-4">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="bi bi-person-badge-fill me-2"></i> General Information</h6>
+                    <table class="table table-sm table-borderless">
+                        <tr><td class="text-muted w-35">Employee Code:</td><td class="fw-bold" th:text="${employee.employeeCode}">EMP-001</td></tr>
+                        <tr><td class="text-muted">Full Name:</td><td class="fw-semibold" th:text="${employee.fullName}">Full Name</td></tr>
+                        <tr><td class="text-muted">Designation:</td><td th:text="${employee.designation}">Designation</td></tr>
+                        <tr><td class="text-muted">Department:</td><td th:text="${employee.departmentName}">Department</td></tr>
+                        <tr><td class="text-muted">Gender:</td><td th:text="${employee.gender != null ? employee.gender : 'N/A'}">MALE</td></tr>
+                        <tr><td class="text-muted">Date of Birth:</td><td th:text="${employee.dateOfBirth != null ? employee.dateOfBirth : 'N/A'}">1990-01-01</td></tr>
+                    </table>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="bi bi-briefcase-fill me-2"></i> Employment & Contact</h6>
+                    <table class="table table-sm table-borderless">
+                        <tr><td class="text-muted w-35">Status:</td><td><span class="badge-status" th:classappend="${employee.employmentStatus}" th:text="${employee.employmentStatus}">ACTIVE</span></td></tr>
+                        <tr><td class="text-muted">Employee Type:</td><td th:text="${employee.employeeType != null ? employee.employeeType : 'PERMANENT'}">PERMANENT</td></tr>
+                        <tr><td class="text-muted">Joining Date:</td><td th:text="${employee.joiningDate != null ? employee.joiningDate : 'N/A'}">2020-01-01</td></tr>
+                        <tr><td class="text-muted">Mobile Number:</td><td th:text="${employee.mobileNo != null ? employee.mobileNo : 'N/A'}">9876543210</td></tr>
+                        <tr><td class="text-muted">Email Address:</td><td th:text="${employee.email != null ? employee.email : 'N/A'}">email@example.com</td></tr>
+                        <tr><td class="text-muted">Emergency Contact:</td><td th:text="${employee.emergencyContact != null ? employee.emergencyContact : 'N/A'}">Contact</td></tr>
+                    </table>
+                </div>
+
+                <div class="col-12">
+                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="bi bi-geo-alt-fill me-2"></i> Residential Address</h6>
+                    <p class="mb-1" th:text="${employee.address != null ? employee.address : 'No address provided'}">Street Address</p>
+                    <span class="text-muted small">
+                        District: <strong th:text="${employee.district != null ? employee.district : 'N/A'}">District</strong> |
+                        State: <strong th:text="${employee.state != null ? employee.state : 'N/A'}">State</strong> |
+                        PIN: <strong th:text="${employee.pinCode != null ? employee.pinCode : 'N/A'}">PIN</strong>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

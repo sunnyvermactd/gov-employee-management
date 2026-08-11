@@ -1,0 +1,18 @@
+package com.gov.ems.common.enums;
+
+public enum AuditAction {
+    SIGNUP,
+    SIGNUP_APPROVED,
+    SIGNUP_REJECTED,
+    LOGIN_SUCCESS,
+    LOGIN_FAILED,
+    ACCOUNT_LOCK,
+    TOKEN_REFRESHED,
+    PASSWORD_CHANGED,
+    PASSWORD_RESET,
+    LOGOUT,
+    PROFILE_CREATED,
+    PROFILE_UPDATED,
+    PROFILE_APPROVED,
+    PROFILE_REJECTED
+}
