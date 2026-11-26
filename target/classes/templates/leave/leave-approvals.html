@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Leave Approvals')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('leave-approvals')}"></div>
+    <main class="main-content"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold mb-1">Leave Approvals</h2></div><nav class="mb-3"><a class="btn btn-outline-primary btn-sm" href="/leaves">Leave Management</a> <a class="btn btn-outline-primary btn-sm" href="/leaves/master" sec:authorize="hasRole('OFFICE_ADMIN_CREATER')">Leave Master</a> <a class="btn btn-primary btn-sm" href="/leaves/approvals" sec:authorize="hasRole('OFFICE_ADMIN_APPROVER')">Leave Approvals</a></nav><div class="alert alert-success" th:if="${success}" th:text="${success}"></div><div class="alert alert-danger" th:if="${error}" th:text="${error}"></div><section class="card p-3"><h5>Pending Leave Approvals</h5><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Decision</th></tr></thead><tbody><tr th:each="l:${pending}"><td th:text="${l.employee.fullName}"></td><td th:text="${l.leaveType.name}"></td><td th:text="${l.fromDate+' to '+l.toDate}"></td><td th:text="${l.numberOfDays}"></td><td th:text="${l.reason}"></td><td><form class="d-flex gap-1" method="post" th:action="@{/leaves/approvals/{id}(id=${l.id})}"><input class="form-control form-control-sm" name="remarks" placeholder="Remarks"/><button class="btn btn-success btn-sm" name="approve" value="true">Approve</button><button class="btn btn-danger btn-sm" name="approve" value="false">Reject</button></form></td></tr></tbody></table></div></section></main>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

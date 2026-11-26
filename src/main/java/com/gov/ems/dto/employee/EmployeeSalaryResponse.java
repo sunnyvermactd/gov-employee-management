@@ -1,0 +1,1 @@
+package com.gov.ems.dto.employee; import lombok.*; import java.math.BigDecimal; import java.time.*; @Data @Builder @NoArgsConstructor @AllArgsConstructor public class EmployeeSalaryResponse { Long id; BigDecimal basicPay; BigDecimal gradePay; LocalDate effectiveFrom; LocalDate effectiveTo; String payScale; String payLevel; String remarks; }

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('System Audit History')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('audit')}"></div>
+    <main class="main-content">
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+        <div class="d-flex justify-content-between flex-wrap align-items-start gap-2 mb-4">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-clock-history me-2 text-primary"></i>Audit History</h3>
+                <p class="text-muted small mb-0">Super Admin only · Search application, authentication and HTTP request audit records.</p>
+            </div>
+            <a class="btn btn-outline-success" th:href="@{/admin/audit/export(source=${filter.source},performedBy=${filter.performedBy},action=${filter.action},module=${filter.module},outcome=${filter.outcome},keyword=${filter.keyword},entityId=${filter.entityId},from=${filter.from},to=${filter.to})}">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export filtered CSV
+            </a>
+        </div>
+
+        <div class="card-custom p-3 p-lg-4 mb-4">
+            <h5 class="fw-semibold mb-3">Advanced Filters</h5>
+            <form method="get" th:action="@{/admin/audit}" class="row g-3" id="auditSearchForm">
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold" for="source">Source</label>
+                    <select id="source" name="source" class="form-select">
+                        <option value="ALL" th:selected="${filter.source == null or filter.source == 'ALL'}">All audit sources</option>
+                        <option value="APPLICATION" th:selected="${filter.source == 'APPLICATION'}">Application / Admin</option>
+                        <option value="AUTHENTICATION" th:selected="${filter.source == 'AUTHENTICATION'}">Login &amp; OTP</option>
+                        <option value="REQUEST" th:selected="${filter.source == 'REQUEST'}">Page / API requests</option>
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold" for="performedBy">Performed By</label>
+                    <input id="performedBy" name="performedBy" type="search" class="form-control" placeholder="Username or email" th:value="${filter.performedBy}" maxlength="150">
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold" for="action">Action</label>
+                    <input id="action" name="action" type="search" list="auditActionOptions" class="form-control" placeholder="e.g. PROFILE_UPDATED" th:value="${filter.action}" maxlength="80">
+                    <datalist id="auditActionOptions"><option th:each="a : ${actionSuggestions}" th:value="${a}"></option></datalist>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold" for="module">Module</label>
+                    <select id="module" name="module" class="form-select">
+                        <option value="" th:selected="${filter.module == null or filter.module.isEmpty()}">All modules</option>
+                        <option value="ADMIN" th:selected="${filter.module == 'ADMIN'}">Admin &amp; Registrations</option>
+                        <option value="EMPLOYEE" th:selected="${filter.module == 'EMPLOYEE'}">Employee &amp; Profiles</option>
+                        <option value="EMPLOYEE_SERVICE" th:selected="${filter.module == 'EMPLOYEE_SERVICE'}">Employee Service / Posting</option>
+                        <option value="EMPLOYEE_TRANSFER" th:selected="${filter.module == 'EMPLOYEE_TRANSFER'}">Employee Transfers</option>
+                        <option value="EMPLOYEE_SALARY" th:selected="${filter.module == 'EMPLOYEE_SALARY'}">Salary</option>
+                        <option value="EMPLOYEE_QUALIFICATION" th:selected="${filter.module == 'EMPLOYEE_QUALIFICATION'}">Qualifications</option>
+                        <option value="EMPLOYEE_TRAINING" th:selected="${filter.module == 'EMPLOYEE_TRAINING'}">Training</option>
+                        <option value="EMPLOYEE_DOCUMENT" th:selected="${filter.module == 'EMPLOYEE_DOCUMENT'}">Documents</option>
+                        <option value="EMPLOYEE_IDENTITY" th:selected="${filter.module == 'EMPLOYEE_IDENTITY'}">Government Identity</option>
+                        <option value="AUTH" th:selected="${filter.module == 'AUTH'}">Authentication</option>
+                        <option value="HTTP" th:selected="${filter.module == 'HTTP'}">HTTP Page / API Requests</option>
+                    </select>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold" for="from">From (Date &amp; Time)</label>
+                    <input id="from" name="from" type="datetime-local" class="form-control" th:value="${filter.from}">
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold" for="to">To (Date &amp; Time)</label>
+                    <input id="to" name="to" type="datetime-local" class="form-control" th:value="${filter.to}">
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-semibold" for="outcome">Status (Auth / HTTP)</label>
+                    <input id="outcome" name="outcome" class="form-control" type="search" placeholder="SUCCESS / 200 / 403" th:value="${filter.outcome}" maxlength="30">
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-semibold" for="entityId">Entity / Account ID</label>
+                    <input id="entityId" name="entityId" type="number" min="1" class="form-control" th:value="${filter.entityId}" placeholder="Optional">
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-semibold" for="size">Rows per page</label>
+                    <select id="size" name="size" class="form-select">
+                        <option value="25" th:selected="${audit.size == 25}">25</option>
+                        <option value="50" th:selected="${audit.size == 50}">50</option>
+                        <option value="100" th:selected="${audit.size == 100}">100</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold" for="keyword">Search Event Details</label>
+                    <input id="keyword" name="keyword" type="search" class="form-control" placeholder="Description, email, action, IP, request path or correlation ID" th:value="${filter.keyword}" maxlength="200">
+                </div>
+                <div class="col-12 d-flex align-items-center gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i> Apply Filters</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/audit}"><i class="bi bi-arrow-counterclockwise me-1"></i> Reset</a>
+                    <span class="text-muted small ms-auto">Dates use the server/database's configured local time.</span>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-custom p-3 p-lg-4 mb-4">
+            <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Audit Events</h5>
+                    <div class="small text-muted">Matching records: <strong th:text="${audit.total}">0</strong>
+                        · Application: <span th:text="${audit.applicationCount}">0</span>
+                        · Authentication: <span th:text="${audit.authenticationCount}">0</span>
+                        · Requests: <span th:text="${audit.requestCount}">0</span>
+                    </div>
+                </div>
+                <div class="text-muted small" th:if="${audit.total > 0}" th:text="|Page ${audit.page + 1} of ${audit.totalPages}|">Page 1 of 1</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle" aria-label="Filtered system audit events">
+                    <thead class="table-light">
+                    <tr>
+                        <th scope="col">Date &amp; Time</th>
+                        <th scope="col">Performed By</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Module</th>
+                        <th scope="col">Source</th>
+                        <th scope="col">Entity ID</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(audit.records)}"><td colspan="9" class="text-center py-4 text-muted">No audit events match these filters.</td></tr>
+                    <tr th:each="e : ${audit.records}">
+                        <td class="text-nowrap" th:text="${e.happenedAt != null ? #temporals.format(e.happenedAt, 'dd-MMM-yyyy HH:mm:ss') : 'N/A'}">Date</td>
+                        <td class="text-break" th:text="${e.performedBy.isEmpty() ? 'SYSTEM' : e.performedBy}">admin@example.in</td>
+                        <td class="fw-semibold small text-break" th:text="${e.action}">ACTION</td>
+                        <td class="small" th:text="${e.module}">EMPLOYEE</td>
+                        <td class="small" th:text="${e.source}">APPLICATION</td>
+                        <td th:text="${e.entityId ?: '—'}">1</td>
+                        <td th:text="${e.outcome ?: '—'}">SUCCESS</td>
+                        <td class="small text-break" style="min-width:180px;max-width:340px" th:text="${e.description ?: '—'}">Event description</td>
+                        <td>
+                            <details style="min-width:180px;max-width:350px">
+                                <summary class="text-primary" style="cursor:pointer">View details</summary>
+                                <div class="small p-2 bg-light border rounded mt-1 text-break">
+                                    <div><strong>Event ID:</strong> <span th:text="${e.id}"></span></div>
+                                    <div><strong>Source:</strong> <span th:text="${e.source}"></span></div>
+                                    <div><strong>Actor:</strong> <span th:text="${e.performedBy ?: 'SYSTEM'}"></span></div>
+                                    <div th:if="${!e.oldValue.isEmpty()}"><strong>Old value:</strong><pre class="small text-wrap mb-1" th:text="${e.oldValue}"></pre></div>
+                                    <div th:if="${!e.newValue.isEmpty()}"><strong>New value:</strong><pre class="small text-wrap mb-1" th:text="${e.newValue}"></pre></div>
+                                    <div th:if="${!e.ipAddress.isEmpty()}"><strong>IP Address:</strong> <span th:text="${e.ipAddress}"></span></div>
+                                    <div th:if="${!e.userAgent.isEmpty()}"><strong>User Agent:</strong> <span th:text="${e.userAgent}"></span></div>
+                                    <div th:if="${!e.correlationId.isEmpty()}"><strong>Correlation ID:</strong> <span th:text="${e.correlationId}"></span></div>
+                                    <div th:if="${e.durationMs != null}"><strong>Duration:</strong> <span th:text="${e.durationMs + ' ms'}"></span></div>
+                                </div>
+                            </details>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3" aria-label="Audit results pagination">
+                <span class="text-muted small">Newest events first · CSV export is limited to 10,000 matching entries.</span>
+                <div class="btn-group" role="group">
+                    <a class="btn btn-outline-primary" th:if="${audit.page > 0}" th:href="@{/admin/audit(page=${audit.page - 1},size=${audit.size},source=${filter.source},performedBy=${filter.performedBy},action=${filter.action},module=${filter.module},outcome=${filter.outcome},keyword=${filter.keyword},entityId=${filter.entityId},from=${filter.from},to=${filter.to})}">Previous</a>
+                    <a class="btn btn-outline-primary" th:if="${audit.page + 1 < audit.totalPages and audit.page < 199}" th:href="@{/admin/audit(page=${audit.page + 1},size=${audit.size},source=${filter.source},performedBy=${filter.performedBy},action=${filter.action},module=${filter.module},outcome=${filter.outcome},keyword=${filter.keyword},entityId=${filter.entityId},from=${filter.from},to=${filter.to})}">Next</a>
+                </div>
+            </nav>
+        </div>
+        <div class="alert alert-info small" role="note">
+            <i class="bi bi-shield-lock me-1"></i>
+            Audit History is read-only. It displays events the system recorded; older actions that were not audited cannot be reconstructed.
+            Request auditing captures the method, URL path, status, actor, IP and duration, but never form bodies, passwords, OTPs or tokens.
+            Sensitive identity values are hidden from displayed changes.
+        </div>
+    </main>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

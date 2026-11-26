@@ -1,0 +1,125 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Employee Transfer')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="app-wrapper">
+<div th:replace="~{fragments/sidebar :: sidebar('transfer')}"></div>
+<main class="main-content">
+<h2 class="fw-bold mb-1">Employee Transfer</h2><p class="text-muted">View the latest transfer status per employee and completed transfers from the last 30 days.</p>
+<div th:if="${successMessage}" class="alert alert-success"><span th:text="${successMessage}"></span></div>
+<div th:if="${errorMessage}" class="alert alert-danger"><span th:text="${errorMessage}"></span></div>
+
+<section th:if="${creator}" class="card shadow-sm border-0 mb-4"><div class="card-body p-4">
+<h5 class="fw-bold">Search Employee for Transfer</h5>
+<form method="get" th:action="@{/transfers}" class="row g-2 mb-4"><div class="col-md-9"><input class="form-control form-control-lg" name="keyword" th:value="${keyword}" placeholder="Employee name or employee code"></div><div class="col-md-3 d-grid"><button class="btn btn-primary btn-lg">Search</button></div></form>
+<div th:if="${keyword != null and !#strings.isEmpty(keyword)}" class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Employee Name</th><th>Employee Code</th><th>Date of Birth</th><th>Date of Retirement</th><th>Current Office</th><th>Action</th></tr></thead><tbody>
+<tr th:each="e:${employees}"><td class="fw-semibold" th:text="${e.fullName}"></td><td th:text="${e.employeeCode}"></td><td th:text="${e.dateOfBirth ?: '-'}"></td><td th:text="${e.retirementDate ?: '-'}"></td><td th:text="${(e.officeType ?: '-') + ' / ' + (e.officeName ?: '-')}"></td><td>
+<span th:if="${approvedEmployeeIds.contains(e.id)}" class="badge bg-success me-2" title="The employee has a previous approved transfer; another transfer is permitted.">Previously Transferred</span>
+<span th:if="${pendingEmployeeIds.contains(e.id)}" class="badge bg-warning text-dark me-2">Transfer Pending</span>
+<button th:unless="${pendingEmployeeIds.contains(e.id)}" type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" th:attr="data-bs-target=${'#tm'+e.id}">Transfer</button>
+<a th:if="${approvedEmployeeIds.contains(e.id) or pendingEmployeeIds.contains(e.id)}" class="btn btn-sm btn-outline-primary ms-2"
+ th:href="|#transfer-history-${e.id}|">View Transfer Status</a>
+<div th:unless="${pendingEmployeeIds.contains(e.id)}" class="modal fade" th:id="${'tm'+e.id}" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><form method="post" enctype="multipart/form-data" th:action="@{'/transfers/' + ${e.id}}">
+<div class="modal-header"><h5 class="modal-title">Transfer Employee</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body">
+<div class="alert alert-info"><b>Current:</b> <span th:text="${(e.accountType ?: '-') + ' / ' + (e.officeType ?: '-') + ' / ' + (e.officeName ?: '-')}"></span></div>
+<div class="row g-3"><div class="col-md-6"><label class="form-label">Office Type *</label><select name="officeTypeCode" class="form-select office-type" required><option value="">Select</option><option th:each="o:${officeTypes}" th:value="${o.code}" th:text="${o.name}"></option></select></div>
+<div class="col-md-6"><label class="form-label">Office *</label><select name="officeId" class="form-select office" required><option value="">Select</option><option th:each="o:${offices}" th:value="${o.id}" th:attr="data-type=${o.officeType.code}" th:text="${o.officeName}"></option></select></div>
+<div class="col-12"><label class="form-label">Sanction / Order Number <span class="text-danger">*</span></label>
+<input class="form-control" name="sanctionNumber" maxlength="100" required placeholder="Enter sanction / order number"></div>
+<div class="col-md-6"><label class="form-label">From Date (optional)</label>
+<input type="date" class="form-control" name="fromDate">
+<div class="form-text">Leave blank to use the date when this request is submitted.</div></div>
+<div class="col-md-6"><label class="form-label">Transfer Order Copy <span class="text-danger">*</span></label><input type="file" class="form-control" name="transferOrder" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
+<div class="col-md-6"><label class="form-label">Movement Order <span class="text-danger">*</span></label><input type="file" class="form-control" name="movementOrder" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
+<div class="col-md-6"><label class="form-label">Release Order <span class="text-danger">*</span></label><input type="file" class="form-control" name="releaseOrder" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
+<div class="col-md-6"><label class="form-label">Joining Letter (optional)</label><input type="file" class="form-control" name="joiningLetter" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></div>
+<div class="col-12"><div class="form-text">Files must be PDF, JPG or PNG; each file up to 5 MB. Three orders are mandatory.</div></div>
+<div class="col-md-4"><label class="form-label">Remarks</label><input class="form-control" name="remarks" maxlength="1000"></div></div></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Submit Transfer</button></div></form></div></div></div>
+</td></tr><tr th:if="${employees == null or #lists.isEmpty(employees)}"><td colspan="6" class="text-center text-muted">No employee found.</td></tr>
+</tbody></table></div><div th:if="${keyword == null or #strings.isEmpty(keyword)}" class="text-muted">Enter employee name or code and click Search.</div>
+</div></section>
+
+<section th:if="${approver}" class="card shadow-sm border-0"><div class="card-body p-4"><h5 class="fw-bold">Pending Transfer Approvals</h5>
+<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Employee</th><th>DOB</th><th>Retirement</th><th>Current Posting</th><th>New Account Type</th><th>New Office</th><th>Attachments</th><th>Action</th></tr></thead><tbody>
+<tr th:each="t:${pendingTransfers}"><td><b th:text="${t.employee.fullName}"></b><div class="small text-muted" th:text="${t.employee.employeeCode}"></div></td><td th:text="${t.employee.dateOfBirth ?: '-'}"></td><td th:text="${t.employee.retirementDate ?: '-'}"></td><td th:text="${(t.employee.accountType ?: '-') + ' / ' + (t.employee.officeType ?: '-') + ' / ' + (t.employee.officeName ?: '-')}"></td><td th:text="${t.accountType}"></td><td th:text="${t.officeType + ' / ' + t.officeName}"></td><td><div class="d-flex flex-column gap-1">
+<a th:each="doc : ${t.attachments}" class="small" th:href="@{'/transfers/' + ${t.id} + '/attachments/' + ${doc.documentType}}" th:text="${doc.documentType == 'TRANSFER_ORDER' ? 'Transfer Order' : (doc.documentType == 'MOVEMENT_ORDER' ? 'Movement Order' : (doc.documentType == 'RELEASE_ORDER' ? 'Release Order' : 'Joining Letter'))} + ': ' + ${doc.fileName}"></a>
+<a th:if="${#lists.isEmpty(t.attachments) and t.attachmentFileName != null}" class="btn btn-sm btn-outline-secondary" th:href="@{'/transfers/' + ${t.id} + '/attachment'}" th:text="${t.attachmentFileName}"></a>
+<span th:if="${#lists.isEmpty(t.attachments) and t.attachmentFileName == null}">-</span></div></td><td>
+<button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" th:attr="data-bs-target=${'#dm'+t.id}">View Details &amp; Remarks</button>
+<button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" th:attr="data-bs-target=${'#am'+t.id}">Approve</button>
+<div class="modal fade" th:id="${'am'+t.id}" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+<form method="post" th:action="@{'/transfers/' + ${t.id} + '/decision'}">
+<div class="modal-header"><h5 class="modal-title">Approve Transfer</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><input type="hidden" name="decision" value="APPROVED">
+<label class="form-label">From Date (optional)</label>
+<input class="form-control mb-1" type="date" name="fromDate"
+       th:value="${t.requestedFromDate != null ? t.requestedFromDate : (t.createdAt != null ? t.createdAt.toLocalDate() : null)}">
+<div class="form-text mb-3">Pre-filled from the Creator's selected date (or submission date). You may change it; clearing it keeps that saved date.</div>
+<div class="small mb-3"><b>Creator / submitted From Date:</b> <span th:text="${t.requestedFromDate != null ? t.requestedFromDate : (t.createdAt != null ? t.createdAt.toLocalDate() : '-')}"></span></div>
+<label class="form-label">Approver Remarks (optional)</label>
+<textarea class="form-control" name="remarks" maxlength="1000" rows="3" placeholder="Enter approval remarks"></textarea>
+<div class="small mb-2"><b>Sanction / Order Number:</b> <span th:text="${t.sanctionNumber ?: 'Missing'}"></span></div>
+<div class="small mb-2"><b>Transfer Order Copy:</b>
+  <span th:each="doc : ${t.attachments}">
+    <a th:if="${doc.documentType == 'TRANSFER_ORDER'}"
+       th:href="@{'/transfers/' + ${t.id} + '/attachments/TRANSFER_ORDER'}"
+       th:text="${doc.fileName}"></a>
+  </span>
+  <a th:if="${#lists.isEmpty(t.attachments) and t.attachmentStorageKey != null}"
+     th:href="@{'/transfers/' + ${t.id} + '/attachment'}"
+     th:text="${t.attachmentFileName ?: 'Download order copy'}"></a>
+  <span th:if="${#lists.isEmpty(t.attachments) and t.attachmentStorageKey == null}"
+        class="text-danger">Missing — revert to Creator</span>
+</div>
+<div class="form-text">The final From Date, sanction/order number, and Transfer Order copy are saved into the new Service History posting.</div></div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success">Approve</button></div>
+</form></div></div></div>
+<button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" th:attr="data-bs-target=${'#rm'+t.id}">Modify</button>
+<div class="modal fade" th:id="${'dm'+t.id}" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Complete Employee Details</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="row g-3">
+<div class="col-md-3"><b>Name</b><div th:text="${t.employee.fullName}"></div></div><div class="col-md-3"><b>Employee Code</b><div th:text="${t.employee.employeeCode}"></div></div><div class="col-md-3"><b>Date of Birth</b><div th:text="${t.employee.dateOfBirth ?: '-'}"></div></div><div class="col-md-3"><b>Retirement</b><div th:text="${t.employee.retirementDate ?: '-'}"></div></div><div class="col-md-3"><b>Mobile</b><div th:text="${t.employee.mobileNo ?: '-'}"></div></div><div class="col-md-3"><b>Email</b><div th:text="${t.employee.email ?: '-'}"></div></div><div class="col-md-3"><b>Designation</b><div th:text="${t.employee.designation ?: '-'}"></div></div><div class="col-md-3"><b>Current Account Type</b><div th:text="${t.employee.accountType ?: '-'}"></div></div><div class="col-md-4"><b>Current Office</b><div th:text="${(t.employee.officeType ?: '-') + ' / ' + (t.employee.officeName ?: '-')}"></div></div><div class="col-md-4"><b>Transfer Account Type</b><div th:text="${t.accountType}"></div></div><div class="col-md-4"><b>Transfer Office</b><div th:text="${t.officeType + ' / ' + t.officeName}"></div></div><div class="col-md-4"><b>Sanction / Order Number</b><div th:text="${t.sanctionNumber ?: '-'}"></div></div>
+<div class="col-12"><b>Creator Remarks</b><div th:text="${t.remarks ?: '-'}"></div></div>
+<div class="col-12"><b>Remarks History</b><div class="border rounded p-2 mt-2" th:each="note : ${remarkHistory[t.employee.id]}">
+<div class="small text-muted" th:text="${note.at} + ' • ' + ${note.performedBy} + ' • ' + ${note.action}"></div>
+<div th:text="${note.message ?: '-'}"></div></div></div>
+<div class="col-12"><b>Transfer Documents</b><div th:each="doc : ${t.attachments}"><a th:href="@{'/transfers/' + ${t.id} + '/attachments/' + ${doc.documentType}}" th:text="${doc.documentType == 'TRANSFER_ORDER' ? 'Transfer Order' : (doc.documentType == 'MOVEMENT_ORDER' ? 'Movement Order' : (doc.documentType == 'RELEASE_ORDER' ? 'Release Order' : 'Joining Letter'))} + ': ' + ${doc.fileName}"></a></div><a th:if="${#lists.isEmpty(t.attachments) and t.attachmentFileName != null}" th:href="@{'/transfers/' + ${t.id} + '/attachment'}">Legacy transfer attachment</a></div></div></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div></div>
+<div class="modal fade" th:id="${'rm'+t.id}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" th:action="@{'/transfers/' + ${t.id} + '/decision'}">
+      <div class="modal-header"><h5 class="modal-title">Modify Transfer Request</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <p class="text-muted">Specify the corrections required. Clicking Revert will mark this request REVERTED and remove it from Pending Transfer Approvals; no employee posting or documents will be deleted.</p>
+        <input type="hidden" name="decision" value="REVERTED">
+        <label class="form-label" th:for="${'revertReason'+t.id}">Modification message <span class="text-danger">*</span></label>
+        <textarea class="form-control" th:id="${'revertReason'+t.id}" name="remarks" rows="4" maxlength="1000" required placeholder="Describe the changes required before resubmitting"></textarea>
+        <div class="form-text">Required · Maximum 1000 characters</div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-warning">Revert</button></div>
+    </form>
+  </div></div>
+</div>
+</td></tr><tr th:if="${pendingTransfers == null or #lists.isEmpty(pendingTransfers)}"><td colspan="8" class="text-center text-muted">No pending transfer requests for your Office Type and Office.</td></tr>
+</tbody></table></div></div></section>
+
+<section th:if="${departmentViewer}" class="card shadow-sm border-0 mb-4"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Pending Transfers</h5><span class="badge bg-warning text-dark" th:text="${#lists.size(pendingTransfers)} + ' Pending'"></span></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Employee</th><th>Current Office</th><th>Transfer To</th><th>Requested</th><th>Status</th></tr></thead><tbody><tr th:each="t:${pendingTransfers}"><td><b th:text="${t.employee.fullName}"></b><div class="small text-muted" th:text="${t.employee.employeeCode}"></div></td><td th:text="${(t.fromOfficeType ?: '-') + ' / ' + (t.fromOfficeName ?: '-')}"></td><td th:text="${t.officeType + ' / ' + t.officeName}"></td><td th:text="${t.createdAt}"></td><td><span class="badge bg-warning text-dark">PENDING</span></td></tr><tr th:if="${#lists.isEmpty(pendingTransfers)}"><td colspan="5" class="text-center text-muted">No pending transfers.</td></tr></tbody></table></div></div></section>
+
+<section th:if="${departmentViewer or user.roleCode == 'SUPER_ADMIN'}" class="card shadow-sm border-0 mb-4"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Completed Transfers — Last 30 Days</h5><span class="badge bg-success" th:text="${#lists.size(completedLast30Days)} + ' Completed'"></span></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Employee</th><th>From Office</th><th>To Office</th><th>Completed</th><th>Status</th></tr></thead><tbody><tr th:each="t:${completedLast30Days}"><td><b th:text="${t.employee.fullName}"></b><div class="small text-muted" th:text="${t.employee.employeeCode}"></div></td><td th:text="${(t.fromOfficeType ?: '-') + ' / ' + (t.fromOfficeName ?: '-')}"></td><td th:text="${t.officeType + ' / ' + t.officeName}"></td><td th:text="${t.decidedAt}"></td><td><span class="badge bg-success">APPROVED</span></td></tr><tr th:if="${#lists.isEmpty(completedLast30Days)}"><td colspan="5" class="text-center text-muted">No completed transfers in the last 30 days.</td></tr></tbody></table></div></div></section>
+
+<section th:if="${!departmentViewer}" class="card shadow-sm border-0 mt-4"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Transfer History (Latest per Employee)</h5><span class="badge bg-secondary" th:text="${transferHistory == null ? 0 : #lists.size(transferHistory)} + ' Records'"></span></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Employee</th><th>From Office</th><th>To Account Type</th><th>To Office</th><th>Sanction / Order No.</th><th>From Date (Requested / Approved)</th><th>Status</th><th>Requested</th><th>Decided</th><th>Remarks History</th><th>Documents</th></tr></thead><tbody><tr th:each="t:${transferHistory}" th:id="${'transfer-history-' + t.employee.id}"><td><b th:text="${t.employee.fullName}"></b><div class="small text-muted" th:text="${t.employee.employeeCode}"></div></td><td th:text="${(t.fromOfficeType ?: '-') + ' / ' + (t.fromOfficeName ?: '-')}"></td><td th:text="${t.accountType}"></td><td th:text="${t.officeType + ' / ' + t.officeName}"></td><td th:text="${t.sanctionNumber ?: '-'}"></td>
+<td><div th:text="${t.requestedFromDate != null ? t.requestedFromDate : (t.createdAt != null ? t.createdAt.toLocalDate() : '-')}"></div><div th:if="${t.approvedFromDate != null}" class="text-success small" th:text="${'Approved: ' + t.approvedFromDate}"></div></td>
+<td><span class="badge" th:classappend="${t.status == 'APPROVED'} ? ' bg-success' : (${t.status == 'REJECTED'} ? ' bg-danger' : (${t.status == 'REVERTED'} ? ' bg-info text-dark' : ' bg-warning text-dark'))" th:text="${t.status}"></span></td><td th:text="${t.createdAt}"></td><td th:text="${t.decidedAt ?: '-'}"></td><td><button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal"
+ th:attr="data-bs-target=${'#notes'+t.id}">View All Remarks</button>
+<div class="modal fade" th:id="${'notes'+t.id}" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title" th:text="'Remarks History — ' + ${t.employee.fullName}"></h5>
+<button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><div th:each="note : ${remarkHistory[t.employee.id]}" class="p-3 mb-2 border rounded">
+<div class="fw-semibold" th:text="${note.action}"></div>
+<div class="small text-muted" th:text="${note.at} + ' • ' + ${note.performedBy}"></div>
+<div class="mt-1 text-break" th:text="${note.message ?: '-'}"></div></div>
+<div th:if="${#lists.isEmpty(remarkHistory[t.employee.id])}" class="text-muted">No remarks recorded.</div></div>
+<div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+</div></div></div></td><td><div class="d-flex flex-column gap-1"><a th:each="doc : ${t.attachments}" th:href="@{'/transfers/' + ${t.id} + '/attachments/' + ${doc.documentType}}" th:text="${doc.documentType == 'TRANSFER_ORDER' ? 'Transfer Order' : (doc.documentType == 'MOVEMENT_ORDER' ? 'Movement Order' : (doc.documentType == 'RELEASE_ORDER' ? 'Release Order' : 'Joining Letter'))} + ': ' + ${doc.fileName}"></a><a th:if="${#lists.isEmpty(t.attachments) and t.attachmentFileName != null}" th:href="@{'/transfers/' + ${t.id} + '/attachment'}">Legacy attachment</a><span th:if="${#lists.isEmpty(t.attachments) and t.attachmentFileName == null}">-</span></div></td></tr><tr th:if="${transferHistory == null or #lists.isEmpty(transferHistory)}"><td colspan="11" class="text-center text-muted">No transfer history available.</td></tr></tbody></table></div></div></section>
+</main></div><div th:replace="~{fragments/footer :: scripts}"></div>
+<script>document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.modal').forEach(m=>{const t=m.querySelector('.office-type'),o=m.querySelector('.office');if(!t||!o)return;const f=()=>{[...o.options].forEach((x,i)=>{if(i)x.hidden=!!t.value&&x.dataset.type!==t.value});if(o.selectedOptions[0]?.hidden)o.value=''};t.addEventListener('change',f);f()}));</script>
+</body></html>

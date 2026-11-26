@@ -1,25 +1,40 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark navbar-custom px-3">
+<th:block th:fragment="navbar">
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-3">
     <div class="container-fluid">
         <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/dashboard}">
             <i class="bi bi-building-fill-gear fs-4 text-info"></i>
             <span class="navbar-brand-text">Employee Profile Management</span>
-            <span class="navbar-brand-badge" th:text="${user != null ? user.departmentName : 'Gov EMS'}">Gov EMS</span>
+            <span class="navbar-brand-badge" th:text="${user != null ? user.officeName : (#authentication.principal.officeName != null ? #authentication.principal.officeName : 'Gov EMS')}">Gov EMS</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
-
         <div class="collapse navbar-collapse" id="navbarMain">
-            <ul class="navbar-collapse justify-content-end navbar-nav gap-3">
-                <li class="nav-item d-flex align-items-center text-light" th:if="${user != null}">
-                    <i class="bi bi-person-circle fs-5 me-2 text-info"></i>
-                    <div>
-                        <div class="fw-bold small" th:text="${user.fullName}">User Name</div>
-                        <div class="text-white-50" style="font-size: 0.75rem;" th:text="${user.roleCode}">Role</div>
-                    </div>
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-3">
+                <li class="nav-item d-flex align-items-center" sec:authorize="isAuthenticated()">
+                    <span class="badge bg-light text-dark border px-2 py-2" id="navbar-session">
+                        <i class="bi bi-clock-history me-1 text-primary"></i> Session <span id="navbarSessionTimer">--:--:--</span>
+                    </span>
+                </li>
+                <li class="nav-item dropdown user-menu" sec:authorize="isAuthenticated()">
+                    <a class="nav-link d-flex align-items-center text-light px-2" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle fs-5 me-2 text-info"></i>
+                        <div class="text-start">
+                            <div class="fw-bold small" th:text="${user != null ? user.fullName : #authentication.principal.fullName}">System Administrator</div>
+                            <div class="text-white-50" style="font-size: 0.72rem;" th:text="${user != null ? user.roleCode : #authentication.principal.roleCode}">SUPER_ADMIN</div>
+                        </div>
+                        <i class="bi bi-chevron-down ms-2 small"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li><a class="dropdown-item fw-semibold" th:href="@{/profile}"><i class="bi bi-person-vcard me-2"></i>View Profile</a></li>
+                        <li><a class="dropdown-item" th:href="@{/profile#change-password}"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                        <li sec:authorize="hasRole('SUPER_ADMIN')"><hr class="dropdown-divider"></li>
+                        <li sec:authorize="hasRole('SUPER_ADMIN')"><a class="dropdown-item" th:href="@{/admin/approvals}"><i class="bi bi-shield-check me-2"></i>Admin Approvals</a></li>
+                        <li sec:authorize="hasRole('SUPER_ADMIN')"><a class="dropdown-item" th:href="@{/admin/masters}"><i class="bi bi-database-gear me-2"></i>All Masters</a></li>
+                    </ul>
                 </li>
                 <li class="nav-item">
                     <a class="btn btn-outline-light btn-sm d-flex align-items-center gap-1" th:href="@{/logout}">
@@ -30,5 +45,10 @@
         </div>
     </div>
 </nav>
+<script th:inline="javascript">
+window.EMS_LOGIN_AT = /*[[${session.emsLoginAt}]]*/ null;
+window.EMS_LOGOUT_AT = /*[[${session.emsLogoutAt}]]*/ null;
+</script>
+</th:block>
 </body>
 </html>

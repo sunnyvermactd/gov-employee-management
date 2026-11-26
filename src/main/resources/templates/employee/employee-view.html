@@ -1,68 +1,260 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: head('View Employee Profile')}"></head>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Employee Profile')}"></head>
 <body>
-
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-
 <div class="app-wrapper">
     <div th:replace="~{fragments/sidebar :: sidebar('employees')}"></div>
-
-    <main class="main-content">
+<main class="main-content">
         <div th:replace="~{fragments/alerts :: alerts}"></div>
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h3 class="fw-bold mb-1" th:text="${employee.fullName}">Employee Name</h3>
-                <p class="text-muted small mb-0">Code: <strong class="text-primary" th:text="${employee.employeeCode}">EMP-001</strong> | Department: <strong th:text="${employee.departmentName}">IT</strong></p>
+                <p class="text-muted small mb-0">
+                    Employee Code: <strong class="text-primary" th:text="${employee.employeeCode}">EMP-001</strong>
+                    | Office: <strong th:text="${employee.officeName}">Information Technology</strong>
+                </p>
             </div>
-            <div class="d-flex gap-2">
-                <a th:href="@{'/employees/' + ${employee.id} + '/edit'}" class="btn btn-warning"><i class="bi bi-pencil-fill me-1"></i> Edit Profile</a>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-outline-danger" th:href="@{'/employees/' + ${employee.id} + '/profile/export/pdf'}"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+                <a class="btn btn-outline-success" th:href="@{'/employees/' + ${employee.id} + '/profile/export/excel'}"><i class="bi bi-file-earmark-excel me-1"></i>Download Excel</a>
+                <form sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:action="@{'/employees/' + ${employee.id} + '/login'}" method="post" onsubmit="return confirm('Create/reset this employee login? A temporary password will be displayed once.')"><button class="btn btn-outline-dark" type="submit"><i class="bi bi-person-lock me-1"></i>Create/Reset Login</button></form>
+                <a th:href="@{'/employees/' + ${employee.id} + '/profile/personal'(editMode=true)}" class="btn btn-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')"><i class="bi bi-pencil-fill me-1"></i> Edit Personal Section</a>
                 <a th:href="@{/employees}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to List</a>
             </div>
         </div>
 
-        <div class="card-custom p-4 mb-4">
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="bi bi-person-badge-fill me-2"></i> General Information</h6>
-                    <table class="table table-sm table-borderless">
-                        <tr><td class="text-muted w-35">Employee Code:</td><td class="fw-bold" th:text="${employee.employeeCode}">EMP-001</td></tr>
-                        <tr><td class="text-muted">Full Name:</td><td class="fw-semibold" th:text="${employee.fullName}">Full Name</td></tr>
-                        <tr><td class="text-muted">Designation:</td><td th:text="${employee.designation}">Designation</td></tr>
-                        <tr><td class="text-muted">Department:</td><td th:text="${employee.departmentName}">Department</td></tr>
-                        <tr><td class="text-muted">Gender:</td><td th:text="${employee.gender != null ? employee.gender : 'N/A'}">MALE</td></tr>
-                        <tr><td class="text-muted">Date of Birth:</td><td th:text="${employee.dateOfBirth != null ? employee.dateOfBirth : 'N/A'}">1990-01-01</td></tr>
-                    </table>
-                </div>
-
-                <div class="col-md-6">
-                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="bi bi-briefcase-fill me-2"></i> Employment & Contact</h6>
-                    <table class="table table-sm table-borderless">
-                        <tr><td class="text-muted w-35">Status:</td><td><span class="badge-status" th:classappend="${employee.employmentStatus}" th:text="${employee.employmentStatus}">ACTIVE</span></td></tr>
-                        <tr><td class="text-muted">Employee Type:</td><td th:text="${employee.employeeType != null ? employee.employeeType : 'PERMANENT'}">PERMANENT</td></tr>
-                        <tr><td class="text-muted">Joining Date:</td><td th:text="${employee.joiningDate != null ? employee.joiningDate : 'N/A'}">2020-01-01</td></tr>
-                        <tr><td class="text-muted">Mobile Number:</td><td th:text="${employee.mobileNo != null ? employee.mobileNo : 'N/A'}">9876543210</td></tr>
-                        <tr><td class="text-muted">Email Address:</td><td th:text="${employee.email != null ? employee.email : 'N/A'}">email@example.com</td></tr>
-                        <tr><td class="text-muted">Emergency Contact:</td><td th:text="${employee.emergencyContact != null ? employee.emergencyContact : 'N/A'}">Contact</td></tr>
-                    </table>
-                </div>
-
-                <div class="col-12">
-                    <h6 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="bi bi-geo-alt-fill me-2"></i> Residential Address</h6>
-                    <p class="mb-1" th:text="${employee.address != null ? employee.address : 'No address provided'}">Street Address</p>
-                    <span class="text-muted small">
-                        District: <strong th:text="${employee.district != null ? employee.district : 'N/A'}">District</strong> |
-                        State: <strong th:text="${employee.state != null ? employee.state : 'N/A'}">State</strong> |
-                        PIN: <strong th:text="${employee.pinCode != null ? employee.pinCode : 'N/A'}">PIN</strong>
-                    </span>
-                </div>
-            </div>
+        <div class="card-custom p-3 mb-4">
+            <ul class="nav nav-pills gap-2" id="employeeProfileTabs" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#personal" type="button">Personal Information</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#identity" type="button">Identity Information</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#posting" type="button">Current Posting</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#service" type="button">Service History</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#posting-history" type="button">Posting History</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#salary" type="button">Salary History</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#education" type="button">Qualifications</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#training" type="button">Training & Skills</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#bank" type="button">Bank Details</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#family" type="button">Family Details</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#documents" type="button">Documents</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#retirement" type="button">Retirement</button></li>
+            </ul>
         </div>
 
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="personal">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/personal'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom pb-3 mb-4">
+                        <div><h5 class="fw-bold text-primary mb-1">Personal Information</h5><span class="text-muted small">Employee master profile</span></div>
+                        <img class="employee-view-photo js-profile-photo-preview" th:src="${employee.photoStorageKey != null} ? @{/employees/{id}/profile/photo(id=${employee.id})} : @{/images/default-avatar.svg}" alt="Employee profile photo" onerror="this.onerror=null;this.src='/images/default-avatar.svg';">
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-3"><span class="text-muted small">Employee Code</span><div class="fw-semibold" th:text="${employee.employeeCode}">EMP-001</div></div>
+                        <div class="col-md-5"><span class="text-muted small">Full Name</span><div class="fw-semibold" th:text="${employee.fullName}">Employee Name</div></div>
+                        <div class="col-md-2"><span class="text-muted small">Date of Birth</span><div th:text="${employee.dateOfBirth ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-2"><span class="text-muted small">Gender</span><div th:text="${employee.gender ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">Marital Status</span><div th:text="${employee.maritalStatus ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">Mobile Number</span><div th:text="${employee.mobileNo ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">Email Address</span><div th:text="${employee.email ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">Caste</span><div th:text="${employee.casteName ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">Joining Date</span><div th:text="${employee.joiningDate ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">Retirement Date</span><div th:text="${employee.retirementDate ?: 'N/A'}">N/A</div></div>
+                    </div>
+                    <hr class="my-4">
+                    <div class="row g-4">
+                        <div class="col-12"><span class="text-muted small">Address</span><div th:text="${employee.address ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">District</span><div th:text="${employee.district ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">State</span><div th:text="${employee.state ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-4"><span class="text-muted small">PIN Code</span><div th:text="${employee.pinCode ?: 'N/A'}">N/A</div></div>
+                        <div class="col-12" th:if="${employee.additionalAddress != null and !#strings.isEmpty(employee.additionalAddress)}"><hr><h6 th:text="${employee.additionalAddressType == 'TEMPORARY' ? 'Temporary Address' : 'Permanent Address'}">Additional Address</h6><div th:text="${employee.additionalAddress}">Additional Address</div><div class="small text-muted" th:text="${(employee.additionalDistrict ?: '') + ', ' + (employee.additionalState ?: '') + ' - ' + (employee.additionalPinCode ?: '')}">State / District / PIN</div></div>
+                        <div class="col-md-8"><span class="text-muted small">Emergency Contact</span><div th:text="${employee.emergencyContact ?: 'N/A'}">N/A</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="identity">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/identity'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4">
+                    <h5 class="fw-bold text-primary border-bottom pb-2">Identity Information</h5>
+                    <div class="row g-4 mt-1">
+                        <div class="col-md-4"><span class="text-muted small">PAN</span><div class="fw-semibold" th:text="${employee.panNumberMasked ?: 'Not available'}">XXXXX1234X</div></div>
+                        <div class="col-md-4"><span class="text-muted small">GPF No.</span><div class="fw-semibold" th:text="${employee.gpfNumberMasked ?: 'Not available'}">XXXX-XXXX-1234</div></div>
+                        <div class="col-md-4"><span class="text-muted small">PRAN</span><div class="fw-semibold" th:text="${employee.pranNumberMasked ?: 'Not available'}">XXXXXXXX1234</div></div>
+                    </div>
+                    <div class="alert alert-warning small mt-4 mb-0"><i class="bi bi-shield-lock me-1"></i> Sensitive identity numbers are intentionally masked and are not displayed in full.</div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="posting">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/posting'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4">
+                    <h5 class="fw-bold text-primary border-bottom pb-2">Current Posting</h5>
+                    <div class="row g-4 mt-1">
+                        <div class="col-md-3"><span class="text-muted small">Account Type</span><div class="fw-semibold" th:text="${employee.accountType ?: 'N/A'}">N/A</div></div><div class="col-md-3"><span class="text-muted small">Office Type</span><div class="fw-semibold" th:text="${employee.officeType ?: 'N/A'}">N/A</div></div>
+                        <div class="col-md-3"><span class="text-muted small">Designation</span><div class="fw-semibold" th:text="${employee.currentDesignationName ?: employee.designation ?: 'N/A'}">Director</div></div>
+                        <div class="col-md-3"><span class="text-muted small">Office</span><div class="fw-semibold" th:text="${employee.currentOfficeName ?: 'N/A'}">Directorate Office</div></div>
+                        
+                    </div>
+                    <hr>
+                    <div class="row g-3">
+                        <div class="col-md-4"><span class="text-muted small">Joining Date</span><div th:text="${employee.joiningDate ?: 'N/A'}">N/A</div></div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="service">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/service-history'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold text-primary mb-0">Service History</h5><span class="badge bg-primary" th:text="${#lists.size(serviceHistory)} + ' records'">0 records</span></div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle"><thead><tr><th>From</th><th>To</th><th>Account Type</th><th>Office</th><th>Designation</th><th>Order</th><th>Order Copy</th><th>Remarks</th></tr></thead>
+                        <tbody><tr th:if="${#lists.isEmpty(serviceHistory)}"><td colspan="8" class="text-center text-muted py-4">No service history recorded.</td></tr>
+                        <tr th:each="h : ${serviceHistory}"><td th:text="${h.fromDate}">2020-01-01</td><td th:text="${h.toDate ?: 'Present'}">Present</td><td th:text="${h.accountType ?: 'N/A'}">N/A</td><td th:text="${h.officeName ?: 'N/A'}">IT</td><td th:text="${h.designationName ?: 'N/A'}">Director</td><td th:text="${h.orderNumber ?: 'N/A'}">N/A</td><td><a th:if="${h.orderCopyFileName != null}" class="link-primary fw-semibold" th:href="@{'/employees/' + ${employee.id} + '/profile/service-history/' + ${h.id} + '/order-copy'}"><i class="bi bi-download me-1"></i><span th:text="${h.orderCopyFileName}">document.pdf</span></a><span th:if="${h.orderCopyFileName == null}" class="text-muted">—</span></td><td th:text="${h.remarks ?: 'N/A'}">N/A</td></tr></tbody></table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="posting-history">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/service-history'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold text-primary mb-1">Posting History</h5>
+                            <span class="text-muted small">Employee posting records</span>
+                        </div>
+                        <span class="badge bg-primary" th:text="${#lists.size(serviceHistory)} + ' records'">0 records</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Account Type</th>
+                                <th>Office Type</th>
+                                <th>Office</th>
+                                <th>Designation</th>
+                                
+                                <th>Order</th>
+                                <th>Order Copy</th>
+                                <th>Remarks</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(serviceHistory)}">
+                                <td colspan="9" class="text-center text-muted py-4">No posting history recorded.</td>
+                            </tr>
+                            <tr th:each="h : ${serviceHistory}">
+                                <td th:text="${h.fromDate ?: 'N/A'}">N/A</td>
+                                <td th:text="${h.toDate ?: 'Present'}">Present</td>
+                                <td th:text="${h.accountType ?: 'N/A'}">N/A</td>
+                                <td th:text="${h.officeTypeName ?: 'N/A'}">N/A</td>
+                                <td th:text="${h.officeName ?: 'N/A'}">N/A</td>
+                                <td th:text="${h.designationName ?: 'N/A'}">N/A</td>
+                                
+                                <td th:text="${h.orderNumber ?: 'N/A'}">N/A</td>
+                                <td>
+                                    <a th:if="${h.orderCopyFileName != null}"
+                                       class="link-primary fw-semibold"
+                                       th:href="@{'/employees/' + ${employee.id} + '/profile/service-history/' + ${h.id} + '/order-copy'}">
+                                       <i class="bi bi-download me-1"></i><span th:text="${h.orderCopyFileName}">document.pdf</span>
+                                    </a>
+                                    <span th:if="${h.orderCopyFileName == null}" class="text-muted">—</span>
+                                </td>
+                                <td th:text="${h.remarks ?: 'N/A'}">N/A</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="salary">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/salary'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold text-primary mb-0">Salary History</h5><span class="badge bg-primary" th:text="${#lists.size(salaryHistory)} + ' records'">0 records</span></div>
+                    <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Effective From</th><th>Effective To</th><th>Basic Pay</th><th>Grade Pay</th><th>Pay Scale</th><th>Pay Level</th><th>Remarks</th></tr></thead><tbody><tr th:if="${#lists.isEmpty(salaryHistory)}"><td colspan="7" class="text-center text-muted py-4">No salary history recorded.</td></tr><tr th:each="s : ${salaryHistory}"><td th:text="${s.effectiveFrom}">N/A</td><td th:text="${s.effectiveTo ?: 'Current'}">Current</td><td th:text="${s.basicPay ?: 'N/A'}">N/A</td><td th:text="${s.gradePay ?: 'N/A'}">N/A</td><td th:text="${s.payScale ?: 'N/A'}">N/A</td><td th:text="${s.payLevel ?: 'N/A'}">N/A</td><td th:text="${s.remarks ?: 'N/A'}">N/A</td></tr></tbody></table></div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="education">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/qualifications'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold text-primary mb-0">Qualifications</h5><span class="badge bg-primary" th:text="${#lists.size(qualifications)} + ' records'">0 records</span></div>
+                    <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Qualification</th><th>Type</th><th>Specialization</th><th>Board / University</th><th>Passing Year</th><th>Percentage</th><th>Grade</th></tr></thead><tbody><tr th:if="${#lists.isEmpty(qualifications)}"><td colspan="7" class="text-center text-muted py-4">No qualifications recorded.</td></tr><tr th:each="q : ${qualifications}"><td th:text="${q.qualificationName}">B.Tech</td><td th:text="${q.qualificationType ?: 'N/A'}">Degree</td><td th:text="${q.specialization ?: 'N/A'}">IT</td><td th:text="${q.boardUniversity ?: 'N/A'}">University</td><td th:text="${q.passingYear ?: 'N/A'}">2020</td><td th:text="${q.percentage ?: 'N/A'}">80</td><td th:text="${q.grade ?: 'N/A'}">A</td></tr></tbody></table></div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="training">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/training-skills'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4 mb-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold text-primary mb-0">Training</h5><span class="badge bg-primary" th:text="${#lists.size(trainings)} + ' records'">0 records</span></div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Training</th><th>Type</th><th>Institute</th><th>From</th><th>To</th><th>Certificate</th></tr></thead><tbody><tr th:if="${#lists.isEmpty(trainings)}"><td colspan="6" class="text-center text-muted py-4">No training records recorded.</td></tr><tr th:each="t : ${trainings}"><td th:text="${t.trainingName}">Training</td><td th:text="${t.trainingType ?: 'N/A'}">N/A</td><td th:text="${t.trainingInstitute ?: 'N/A'}">N/A</td><td th:text="${t.fromDate ?: 'N/A'}">N/A</td><td th:text="${t.toDate ?: 'N/A'}">N/A</td><td th:text="${t.certificateNumber ?: 'N/A'}">N/A</td></tr></tbody></table></div></div>
+                <div class="card-custom p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold text-primary mb-0">Skills</h5><span class="badge bg-primary" th:text="${#lists.size(skills)} + ' records'">0 records</span></div><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Skill</th><th>Code</th><th>Level</th><th>Years of Experience</th></tr></thead><tbody><tr th:if="${#lists.isEmpty(skills)}"><td colspan="4" class="text-center text-muted py-4">No skills recorded.</td></tr><tr th:each="s : ${skills}"><td th:text="${s.skillName ?: 'N/A'}">Java</td><td th:text="${s.skillCode ?: 'N/A'}">JAVA</td><td th:text="${s.skillLevel ?: 'N/A'}">Advanced</td><td th:text="${s.yearsOfExperience ?: 'N/A'}">5</td></tr></tbody></table></div></div>
+            </div>
+
+            <div class="tab-pane fade" id="bank">
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/bank-details'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4"><h5 class="fw-bold text-primary border-bottom pb-2">Bank Details</h5><div th:if="${bankDetails == null}" class="text-muted">No bank details recorded.</div><div th:if="${bankDetails != null}" class="row g-4 mt-1"><div class="col-md-4"><span class="text-muted small">Account Number</span><div th:text="${bankDetails.accountNumber ?: 'N/A'}">N/A</div></div><div class="col-md-4"><span class="text-muted small">IFSC</span><div th:text="${bankDetails.ifscCode ?: 'N/A'}">N/A</div></div><div class="col-md-4"><span class="text-muted small">Branch</span><div th:text="${bankDetails.branchName ?: 'N/A'}">N/A</div></div></div></div>
+            </div>
+
+            <div class="tab-pane fade" id="family">
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/family-details'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4"><h5 class="fw-bold text-primary border-bottom pb-2">Family Details</h5><div class="row g-4 mt-1"><div class="col-md-4"><span class="text-muted small">Father</span><div th:text="${familyDetails != null ? (familyDetails.fatherName ?: 'N/A') : 'N/A'}">N/A</div></div><div class="col-md-4"><span class="text-muted small">Mother</span><div th:text="${familyDetails != null ? (familyDetails.motherName ?: 'N/A') : 'N/A'}">N/A</div></div><div class="col-md-4"><span class="text-muted small">Spouse</span><div th:text="${familyDetails != null ? (familyDetails.spouseName ?: 'N/A') : 'N/A'}">N/A</div></div>
+<div class="col-md-6"><span class="text-muted small">Son(s)</span><div th:if="${familyDetails == null or #lists.isEmpty(familyDetails.sons)}">N/A</div><div th:if="${familyDetails != null}" th:each="child : ${familyDetails.sons}"><span th:text="${child.name}">Son name</span> <span class="text-muted small" th:text="${child.dateOfBirth != null ? '(' + child.dateOfBirth + ')' : '(DOB not recorded)'}"></span></div></div>
+<div class="col-md-6"><span class="text-muted small">Daughter(s)</span><div th:if="${familyDetails == null or #lists.isEmpty(familyDetails.daughters)}">N/A</div><div th:if="${familyDetails != null}" th:each="child : ${familyDetails.daughters}"><span th:text="${child.name}">Daughter name</span> <span class="text-muted small" th:text="${child.dateOfBirth != null ? '(' + child.dateOfBirth + ')' : '(DOB not recorded)'}"></span></div></div></div></div>
+            </div>
+
+            <div class="tab-pane fade" id="documents">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/documents'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div><h5 class="fw-bold text-primary mb-0">Documents & Attachments</h5><div class="text-muted small">Uploaded attachments are available for preview and opening.</div></div>
+                        <span class="badge bg-primary" th:text="${#lists.size(documents)} + ' records'">0 records</span>
+                    </div>
+                    <div th:if="${#lists.isEmpty(documents)}" class="alert alert-light border text-muted mb-0">No documents uploaded.</div>
+                    <div class="row g-3" th:if="${!#lists.isEmpty(documents)}">
+                        <div class="col-12" th:each="d : ${documents}">
+                            <div class="border rounded-3 p-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <div class="fw-semibold" th:text="${d.documentName ?: d.documentType}">Document</div>
+                                        <div class="small text-muted"><span th:text="${d.documentType}">Type</span> · <span th:text="${d.fileName}">file.pdf</span></div>
+                                        <div class="small text-muted" th:text="${d.documentDate != null ? 'Date: ' + d.documentDate : ''}"></div>
+                                    </div>
+                                    <a class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener" th:href="@{'/employees/'+${employee.id}+'/profile/documents/'+${d.id}+'/file'}"><i class="bi bi-box-arrow-up-right me-1"></i>Open Attachment</a>
+                                </div>
+                                <div class="mt-3" th:if="${d.contentType != null and #strings.startsWith(d.contentType, 'image/')}">
+                                    <img class="img-fluid rounded border" style="max-height:320px;object-fit:contain;background:#f8f9fa" th:src="@{'/employees/'+${employee.id}+'/profile/documents/'+${d.id}+'/file'}" th:alt="${d.documentName ?: d.fileName}">
+                                </div>
+                                <div class="mt-3" th:if="${d.contentType == 'application/pdf'}">
+                                    <iframe class="w-100 border rounded" style="height:420px" loading="lazy" th:src="@{'/employees/'+${employee.id}+'/profile/documents/'+${d.id}+'/file'}" title="Document preview"></iframe>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="retirement">
+                
+                <div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-outline-warning" sec:authorize="hasAnyRole('OFFICE_ADMIN_CREATER','SUPER_ADMIN')" th:href="@{'/employees/'+${employee.id}+'/profile/retirement'(editMode=true)}"><i class="bi bi-pencil-square me-1"></i>Edit This Section</a></div>
+                <div class="card-custom p-4"><h5 class="fw-bold text-primary border-bottom pb-2">Retirement Information</h5><div class="row g-4 mt-1"><div class="col-md-4"><span class="text-muted small">Retirement Date</span><div class="fw-semibold" th:classappend="${employee.retirementWithin30Days} ? ' text-danger' : ''" th:text="${employee.retirementDate ?: 'Not specified'}">Not specified</div>
+                            <div th:if="${employee.retirementWithin30Days}" class="small text-danger fw-semibold mt-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Retirement is within 30 days</div></div></div></div>
+            </div>
+
+        </div>
     </main>
 </div>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
 <div th:replace="~{fragments/footer :: scripts}"></div>
 </body>

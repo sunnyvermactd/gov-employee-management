@@ -33,9 +33,14 @@ public class JwtUtils {
     public String generateAccessToken(UserPrincipal userPrincipal) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", userPrincipal.getId());
+        claims.put("fullName", userPrincipal.getFullName());
+        claims.put("employeeCode", userPrincipal.getEmployeeCode() == null ? "" : userPrincipal.getEmployeeCode());
+        claims.put("enabled", userPrincipal.isEnabled());
+        claims.put("accountLocked", !userPrincipal.isAccountNonLocked());
         claims.put("email", userPrincipal.getEmail());
         claims.put("role", userPrincipal.getRoleCode());
-        claims.put("departmentId", userPrincipal.getDepartmentId());
+        claims.put("officeType", userPrincipal.getOfficeType());
+        claims.put("officeName", userPrincipal.getOfficeName());
         
         return Jwts.builder()
                 .claims(claims)
@@ -62,6 +67,54 @@ public class JwtUtils {
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    public long getIssuedAtEpochMs(String token) {
+        return Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().getIssuedAt().getTime();
+    }
+
+    public long getExpirationEpochMs(String token) {
+        return Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().getExpiration().getTime();
+    }
+
+    public Long getUserIdFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("userId");
+        return value instanceof Number ? ((Number) value).longValue() : null;
+    }
+
+    public String getFullNameFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("fullName");
+        return value != null ? value.toString() : null;
+    }
+
+    public String getEmployeeCodeFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("employeeCode");
+        return value != null ? value.toString() : null;
+    }
+
+    public boolean isEnabledFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("enabled");
+        return value == null || Boolean.parseBoolean(value.toString());
+    }
+
+    public boolean isAccountLockedFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("accountLocked");
+        return value != null && Boolean.parseBoolean(value.toString());
+    }
+
+    public String getRoleFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("role");
+        return value != null ? value.toString() : null;
+    }
+
+    public String getOfficeTypeFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("officeType");
+        return value != null ? value.toString() : null;
+    }
+
+    public String getOfficeNameFromJwtToken(String token) {
+        Object value = Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload().get("officeName");
+        return value != null ? value.toString() : null;
     }
 
     public boolean validateJwtToken(String authToken) {

@@ -1,0 +1,1 @@
+package com.gov.ems.dto.employee; import lombok.*; import java.math.BigDecimal; @Data @Builder @NoArgsConstructor @AllArgsConstructor public class EmployeeSkillResponse { Long id; Long skillId; String skillCode; String skillName; String skillLevel; String otherSkill; BigDecimal yearsOfExperience; }

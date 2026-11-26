@@ -39,12 +39,17 @@ public class AppUser {
     private String employeeCode;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "department_id")
-    private Department department;
-
-    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
+
+    @Column(name = "office_type", length = 30)
+    private String officeType;
+
+    @Column(name = "office_name", length = 200)
+    private String officeName;
+
+    @Column(length = 150)
+    private String designation;
 
     @Column(nullable = false)
     @Builder.Default

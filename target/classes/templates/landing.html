@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<meta name="description" content="Government of Assam Commissionerate of Taxes Human Resource Management System">
+	<title>Commissionerate of Taxes · Assam HRMS</title>
+	<link rel="icon" th:href="@{/favicon.ico}">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<link rel="stylesheet" th:href="@{/css/landing-modern.css}">
+	<script defer th:src="@{/js/landing-modern.js}"></script>
+</head>
+
+<body>
+	<a class="skip-link" href="#main">Skip to main content</a>
+	<div class="top-strip">
+		<div class="page-shell top-inner"><span><i class="bi bi-map-fill"></i> Human Resource Management System</span>
+			<div class="top-right"><a href="mailto:assamgst@gov.in"><i class="bi bi-envelope"></i>
+					assamtax.supp@assam.gov.in</a><span class="top-help"><i class="bi bi-headset"></i> GST
+					Helpdesk</span><span class="font-controls"><button type="button" data-font="-1"
+						aria-label="Reduce text size">A-</button><button type="button" data-font="0"
+						aria-label="Reset text size">A</button><button type="button" data-font="1"
+						aria-label="Increase text size">A+</button></span><button class="theme-toggle" type="button"
+					id="contrastToggle" aria-label="Toggle high contrast"><i class="bi bi-circle-half"></i></button>
+			</div>
+		</div>
+	</div>
+	<header class="site-header">
+		<div class="page-shell navigation"><a class="brand" th:href="@{/}"><img th:src="@{/images/ashoka-stambh.png}"
+					alt="State Emblem of India"><span class="brand-copy"><strong>GOVERNMENT OF ASSAM</strong> <small>
+						COMMISSIONERATE OF TAXES –
+						ASSAM</small></span></a><button class="nav-trigger" type="button" id="menuToggle"
+				aria-label="Toggle navigation" aria-expanded="false"><i class="bi bi-list"></i></button>
+			<nav class="primary-nav" id="primaryNav" aria-label="Primary navigation"><a class="selected"
+					href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a
+					href="#announcements">Announcements</a><a href="#downloads">Downloads</a><a href="#contact">Help
+					&amp; Support</a><a class="sign-in" th:href="@{/signin}"><i class="bi bi-person-circle"></i> Sign
+					In</a></nav>
+		</div>
+	</header>
+	<main id="main">
+		<section id="home" class="hero" aria-label="Assam HRMS introduction">
+			<div class="hero-photo" role="img"
+				aria-label="Photograph of Kar Bhawan, Commissionerate of State GST, Assam"></div>
+			<div class="hero-blue"></div>
+			<div class="page-shell hero-inner">
+				<div class="hero-content">
+					<h1><br><mark>HRMS</mark></h1>
+					<div class="hero-description"><b>Human Resource Management System</b>
+						<p>One secure platform for employee profiles, office administration, approvals, transfers and
+							leave management.</p>
+					</div>
+					<div class="hero-buttons"><a class="action-gold" th:href="@{/signin}"><i
+								class="bi bi-lock-fill"></i> Sign In to HRMS <i class="bi bi-arrow-right"></i></a><a
+							class="action-outline" href="#services"><i class="bi bi-grid-3x3-gap"></i> Explore
+							Services</a></div><span class="secure"><i class="bi bi-check-circle-fill"></i> Secure
+						Government Employee Portal</span>
+				</div>
+				<div class="hero-photo-label"><i class="bi bi-geo-alt-fill"></i> Kar Bhawan · Guwahati, Assam</div>
+			</div>
+			<div class="hero-wave"></div>
+		</section>
+		<section class="ticker-zone" aria-label="Latest notices">
+			<div class="page-shell ticker-card">
+				<div class="ticker-label"><i class="bi bi-megaphone-fill"></i> Latest Updates <i
+						class="bi bi-chevron-double-right"></i></div>
+				<div class="ticker-viewport" id="tickerViewport">
+					<div class="ticker-track" id="tickerTrack">
+						<th:block th:each="item : ${homepageResources}" th:if="${item.category == 'NOTICE'}"><a
+								class="ticker-item"
+								th:href="${item.documentPath != null ? '/public/homepage-documents/' + item.id : item.url}"
+								target="_blank" rel="noopener noreferrer"><span class="new-pill">UPDATE</span><span
+									th:text="${item.title}">Latest notice</span><i class="bi bi-arrow-up-right"></i></a>
+						</th:block><span class="ticker-item" th:if="${!homepageHasNotices}"><span
+								class="new-pill">HRMS</span> View employee services, department resources and the latest
+							published notices</span>
+					</div>
+				</div><button type="button" class="ticker-pause" id="tickerPause" aria-label="Pause latest updates"><i
+						class="bi bi-pause-fill"></i></button>
+			</div>
+		</section>
+		<section id="services" class="services-zone">
+			<div class="page-shell">
+				<div class="section-label"><i class="bi bi-stars"></i> DIGITAL HRMS SERVICES</div>
+				<div class="service-tiles"><a th:href="@{/signin}" class="service-tile tint-blue"><span
+							class="tile-icon"><i class="bi bi-people-fill"></i></span><span><b>Employee
+								Profiles</b><small>Secure digital records</small></span><i
+							class="bi bi-arrow-up-right-circle tile-arrow"></i></a><a th:href="@{/signin}"
+						class="service-tile tint-cyan"><span class="tile-icon"><i
+								class="bi bi-buildings-fill"></i></span><span><b>Office Management</b><small>Offices
+								&amp; administration</small></span><i
+							class="bi bi-arrow-up-right-circle tile-arrow"></i></a><a th:href="@{/signin}"
+						class="service-tile tint-pink"><span class="tile-icon"><i
+								class="bi bi-clipboard2-check-fill"></i></span><span><b>Admin
+								Approvals</b><small>Creator &amp; Approver workflow</small></span><i
+							class="bi bi-arrow-up-right-circle tile-arrow"></i></a><a th:href="@{/signin}"
+						class="service-tile tint-mint"><span class="tile-icon"><i
+								class="bi bi-arrow-left-right"></i></span><span><b>Transfers</b><small>Postings &amp;
+								history</small></span><i class="bi bi-arrow-up-right-circle tile-arrow"></i></a><a
+						th:href="@{/signin}" class="service-tile tint-purple"><span class="tile-icon"><i
+								class="bi bi-calendar2-week-fill"></i></span><span><b>Leave
+								Management</b><small>Employee leave requests</small></span><i
+							class="bi bi-arrow-up-right-circle tile-arrow"></i></a><a href="#contact"
+						class="service-tile tint-orange"><span class="tile-icon"><i
+								class="bi bi-headset"></i></span><span><b>Help &amp; Support</b><small>Contact portal
+								helpdesk</small></span><i class="bi bi-arrow-up-right-circle tile-arrow"></i></a></div>
+			</div>
+		</section>
+		<section id="portal-resources" class="dashboard-zone">
+			<div class="page-shell dashboard-grid">
+				<div class="resources-panel">
+					<div class="panel-heading">
+						<div><span class="section-label">OFFICIAL INFORMATION &amp; RESOURCES</span>
+							<h2>Explore Government Resources</h2>
+						</div><span class="panel-summary"><i class="bi bi-grid"></i> Published resources</span>
+					</div>
+					<div class="tab-bar" role="tablist" aria-label="Resource categories"><button type="button"
+							class="category-tab active" data-category="QUICK_LINK" role="tab" aria-selected="true"><i
+								class="bi bi-link-45deg"></i> Quick Links</button><button type="button"
+							class="category-tab" data-category="EMPLOYEE" role="tab" aria-selected="false"><i
+								class="bi bi-person-badge"></i> Employee Services</button><button type="button"
+							class="category-tab" data-category="DEPARTMENT" role="tab" aria-selected="false"><i
+								class="bi bi-bank"></i> Department Links</button><button type="button"
+							class="category-tab" data-category="DOWNLOAD" role="tab" aria-selected="false"><i
+								class="bi bi-file-earmark-arrow-down"></i> Downloads / Forms</button></div>
+					<div class="resource-topline">
+						<p id="resourceTabIntro">Quick access to commonly used government portals.</p><span
+							id="resourceCount"></span>
+					</div>
+					<div class="resource-cards" id="resourceCards">
+						<th:block th:each="r : ${homepageResources}"><a th:if="${r.category != 'NOTICE'}"
+								class="resource-card" th:attr="data-category=${r.category},data-name=${r.title}"
+								th:href="${r.documentPath != null ? '/public/homepage-documents/' + r.id : r.url}"
+								target="_blank" rel="noopener noreferrer"
+								th:title="${r.description != null ? r.description : r.title}"><span
+									class="resource-brand"
+									th:classappend="${r.category == 'EMPLOYEE' ? ' employee-brand' : r.category == 'DOWNLOAD' ? ' download-brand' : r.category == 'DEPARTMENT' ? ' department-brand' : ''}"><img
+										th:if="${r.logoPath != null}"
+										th:src="@{/public/homepage-logos/{id}(id=${r.id})}"
+										th:alt="${r.title + ' logo'}" loading="lazy"><img
+										th:if="${r.logoPath == null and (#strings.containsIgnoreCase(r.title,'Government of Assam') or #strings.containsIgnoreCase(r.title,'Finance Department') or #strings.containsIgnoreCase(r.title,'Personnel Department') or #strings.containsIgnoreCase(r.title,'Commissionerate of Taxes'))}"
+										th:src="@{/images/ashoka-stambh.png}" alt="Government of India emblem"
+										loading="lazy"><i
+										th:if="${r.logoPath == null and !(#strings.containsIgnoreCase(r.title,'Government of Assam') or #strings.containsIgnoreCase(r.title,'Finance Department') or #strings.containsIgnoreCase(r.title,'Personnel Department') or #strings.containsIgnoreCase(r.title,'Commissionerate of Taxes'))}"
+										class="bi bi-bank2 resource-auto-icon" aria-hidden="true"></i></span><b
+									th:text="${r.title}">Government resource</b><small class="resource-description"
+									th:text="${r.description != null ? r.description : 'Open resource'}">Open
+									resource</small><i class="bi bi-box-arrow-up-right resource-external"></i></a>
+						</th:block>
+					</div>
+					<div class="empty-resources" id="emptyResources" hidden><i class="bi bi-folder2-open"></i>
+						<p>No published resources in this section yet.</p><small>Super Admin can add links and documents
+							from Homepage Content Management.</small>
+					</div>
+					<div class="resource-bottom"><span><i class="bi bi-shield-check"></i> Links are maintained by the
+							portal administrator</span><a href="#announcements">Notices <i
+								class="bi bi-arrow-right"></i></a></div>
+				</div>
+				<aside id="announcements" class="notices-panel">
+					<div class="notice-title">
+						<h2><i class="bi bi-bell-fill"></i> Announcements &amp; Notices</h2><a
+							href="#downloads">Resources <i class="bi bi-arrow-right"></i></a>
+					</div>
+					<div class="notices-scroll">
+						<th:block th:each="r : ${homepageResources}"><a th:if="${r.category == 'NOTICE'}"
+								class="notice-row"
+								th:href="${r.documentPath != null ? '/public/homepage-documents/' + r.id : r.url}"
+								target="_blank" rel="noopener noreferrer"><span class="notice-date"><b
+										th:text="${#temporals.format(r.updatedAt,'dd')}">06</b><small
+										th:text="${#temporals.format(r.updatedAt,'MMM')}">Nov</small></span><span
+									class="notice-body"><b th:text="${r.title}">New notice</b><small
+										th:text="${r.description != null ? r.description : 'Official department notice'}">Details</small></span><i
+									class="bi bi-file-earmark-pdf" th:if="${r.documentPath != null}"></i><i
+									class="bi bi-chevron-right" th:if="${r.documentPath == null}"></i></a></th:block>
+						<div class="notice-placeholder" th:if="${!homepageHasNotices}"><i
+								class="bi bi-megaphone"></i><strong>Notice Board</strong>
+							<p>New official notices will appear here once published by the portal administrator.</p>
+						</div>
+					</div>
+					<div class="notice-footer"><i class="bi bi-info-circle"></i> Only published notices appear here
+					</div>
+				</aside>
+			</div>
+		</section>
+		<section class="stats-zone" aria-label="HRMS statistics">
+			<div class="page-shell stats-shell">
+				<div class="stats-title"><i class="bi bi-bar-chart-line-fill"></i><b>At a Glance – HRMS</b><small>Live
+						portal statistics</small></div>
+				<div class="stats-grid">
+					<div class="stat-card tint-blue"><i class="bi bi-people-fill"></i><span><b
+								th:text="${employeeCount}">0</b><small>Registered Employees</small></span></div>
+					<div class="stat-card tint-mint"><i class="bi bi-buildings-fill"></i><span><b
+								th:text="${officeCount}">0</b><small>Offices</small></span></div>
+					<div class="stat-card tint-purple"><i class="bi bi-arrow-left-right"></i><span><b
+								th:text="${transferCount}">0</b><small>Transfer Records</small></span></div>
+					<div class="stat-card tint-orange"><i class="bi bi-calendar-check-fill"></i><span><b
+								th:text="${leaveCount}">0</b><small>Leave Requests</small></span></div>
+				</div>
+			</div>
+		</section>
+		<section id="about" class="about-zone">
+			<div class="page-shell about-layout">
+				<div><span class="section-label">ABOUT THE PORTAL</span>
+					<h2>One integrated platform for the Commissionerate of Taxes, Assam</h2>
+					<p>HRMS brings employee information, office-wise administration, service records, review workflows
+						and leave applications together through controlled, role-based access.</p>
+				</div><a class="about-link" th:href="@{/signin}">Access HRMS <i class="bi bi-arrow-up-right"></i></a>
+			</div>
+		</section>
+		<section id="downloads" class="download-zone">
+			<div class="page-shell download-bar">
+				<div><span class="section-label">EMPLOYEE RESOURCES</span>
+					<h2>Looking for forms or government documents?</h2>
+					<p>Use the Downloads / Forms tab to view current documents published by your administrator.</p>
+				</div><button type="button" id="viewDownloads" class="download-button"><i
+						class="bi bi-file-earmark-arrow-down"></i> View Downloads</button>
+			</div>
+		</section>
+	</main>
+	<footer id="contact" class="footer">
+		<div class="page-shell footer-columns">
+			<div>
+				<div class="footer-logo"><img th:src="@{/images/ashoka-stambh.png}"
+						alt="State Emblem of India"><span><b>COMMISSIONERATE OF TAXES – ASSAM</b><small>Government of
+							Assam · HRMS</small></span></div>
+				<p>A secure, unified Human Resource Management System for the Commissionerate of Taxes, Government of
+					Assam.</p>
+			</div>
+			<div>
+				<h3>Portal</h3><a th:href="@{/signin}">Sign In</a><a th:href="@{/signup}">Sign Up</a><a
+					href="#services">Services</a>
+			</div>
+			<div>
+				<h3>Resources</h3><a href="#portal-resources">Quick Links</a><a href="#announcements">Notices</a><a
+					href="#downloads">Downloads</a>
+			</div>
+			<div>
+				<h3>Contact</h3>
+				<p>Kar Bhawan, Ganeshguri<br>Guwahati, Assam</p>
+				<p>Phone: 18001023385</p>
+				<a href="mailto:assamtax.supp@assam.gov.in"><i class="bi bi-envelope"></i>
+					assamtax.supp@assam.gov.in</a> <a href="mailto:assamtax.supp@gmail.com"><i
+						class="bi bi-envelope"></i> assamtax.supp@gmail.com</a>
+			</div>
+		</div>
+		<div class="footer-copy">
+			<div class="page-shell">© 2026 Government of Assam. All Rights Reserved. <span>Commissionerate of Taxes –
+					Assam HRMS</span></div>
+		</div>
+	</footer>
+</body>
+
+</html>

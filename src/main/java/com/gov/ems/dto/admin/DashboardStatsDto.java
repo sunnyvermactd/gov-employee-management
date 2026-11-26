@@ -17,7 +17,12 @@ public class DashboardStatsDto {
     private long activeEmployees;
     private long pendingProfiles;
     private long completedProfiles;
-    private Long departmentId;
-    private String departmentName;
+    private String officeType;
+    private String officeName;
     private List<EmployeeProfileResponse> recentEmployees;
+    private long retiringWithin30Days;
+    private long retiringWithin6Months;
+    private long retiringWithin12Months;
+    private long serviceBookComplete;
+    private long serviceBookPending;
 }

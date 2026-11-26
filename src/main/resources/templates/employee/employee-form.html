@@ -1,125 +1,783 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{fragments/header :: head('Add Employee Profile')}"></head>
+
 <body>
 
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+	<div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<div class="app-wrapper">
-    <div th:replace="~{fragments/sidebar :: sidebar('add-employee')}"></div>
+	<div class="app-wrapper">
 
-    <main class="main-content">
-        <div th:replace="~{fragments/alerts :: alerts}"></div>
+		<div th:replace="~{fragments/sidebar :: sidebar('add-employee')}"></div>
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h3 class="fw-bold mb-1">Add Employee Profile</h3>
-                <p class="text-muted small mb-0">Enter new employee profile details for department: <strong th:text="${user.departmentName}">Department</strong></p>
-            </div>
-            <a th:href="@{/employees}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to List</a>
-        </div>
+		<main class="main-content">
 
-        <div class="card-custom p-4">
-            <form th:action="@{/employees/new}" th:object="${employeeForm}" method="post">
+			<div th:replace="~{fragments/alerts :: alerts}"></div>
 
-                <div class="row g-3">
-                    <div class="col-12"><h6 class="fw-bold text-primary border-bottom pb-2">1. Personal Information</h6></div>
+			<!-- =========================================================
+                 STEPPER TABS
+                 ========================================================= -->
+			<div class="d-flex flex-wrap gap-2 mb-4" id="wizardStepper">
+				<div class="btn btn-primary rounded-pill px-3 py-1 text-white fw-bold"><span class="me-1">1</span> Personal Information</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">2</span> Address &amp; Emergency Contact</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">3</span> Identity Information</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">4</span> Transfer</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">5</span> Present Posting</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">6</span> Transfer History</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">7</span> Salary</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">8</span> Qualification</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">9</span> Training &amp; Skills</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">10</span> Bank Details</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">11</span> Family Details</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">12</span> Documents</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">13</span> Retirement</div>
+				<div class="btn btn-light border rounded-pill px-3 py-1 text-secondary"><span class="me-1">14</span> Review</div>
+			</div>
 
-                    <div class="col-md-6">
-                        <label for="fullName" class="form-label">Full Name *</label>
-                        <input type="text" class="form-control" id="fullName" th:field="*{fullName}" placeholder="e.g. Anish Sharma" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Full name required</div>
-                    </div>
+			<!-- =========================================================
+                 MAIN CARD
+                 ========================================================= -->
+			<div class="card border-0 shadow-sm rounded-4 p-4">
 
-                    <div class="col-md-3">
-                        <label for="dateOfBirth" class="form-label">Date of Birth</label>
-                        <input type="date" class="form-control" id="dateOfBirth" th:field="*{dateOfBirth}">
-                    </div>
+				<!-- SECTION HEADER -->
+				<div class="mb-4">
 
-                    <div class="col-md-3">
-                        <label for="gender" class="form-label">Gender</label>
-                        <select class="form-select" id="gender" th:field="*{gender}">
-                            <option value="">-- Select Gender --</option>
-                            <option th:each="g : ${genders}" th:value="${g}" th:text="${g}"></option>
-                        </select>
-                    </div>
+					<span class="text-primary fw-bold text-uppercase small">
+						Step 1 of 14
+					</span>
 
-                    <div class="col-md-6">
-                        <label for="email" class="form-label">Email Address</label>
-                        <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="employee@org.gov.in">
-                    </div>
+					<h2 class="fw-bold text-dark mb-1">
+						Personal Information
+					</h2>
 
-                    <div class="col-md-6">
-                        <label for="mobileNo" class="form-label">Mobile Number</label>
-                        <input type="text" class="form-control" id="mobileNo" th:field="*{mobileNo}" placeholder="10-digit mobile number">
-                    </div>
+					<p class="text-muted small">
+						Enter the employee's core personal and contact details.
+						Required fields are marked with
+						<span class="text-danger">*</span>.
+					</p>
 
-                    <div class="col-12 mt-4"><h6 class="fw-bold text-primary border-bottom pb-2">2. Employment Details</h6></div>
+				</div>
 
-                    <div class="col-md-6">
-                        <label for="designation" class="form-label">Designation *</label>
-                        <input type="text" class="form-control" id="designation" th:field="*{designation}" placeholder="e.g. Senior Analyst" th:classappend="${#fields.hasErrors('designation')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:if="${#fields.hasErrors('designation')}" th:errors="*{designation}">Designation required</div>
-                    </div>
 
-                    <div class="col-md-3">
-                        <label for="joiningDate" class="form-label">Joining Date</label>
-                        <input type="date" class="form-control" id="joiningDate" th:field="*{joiningDate}">
-                    </div>
+				<!-- =====================================================
+                     EMPLOYEE FORM
+                     ===================================================== -->
+				<form th:action="@{/employees/new}" th:object="${employeeForm}" method="post"
+					enctype="multipart/form-data" id="employeeProfileForm" data-wizard-form="true">
 
-                    <div class="col-md-3">
-                        <label for="employeeType" class="form-label">Employee Type</label>
-                        <select class="form-select" id="employeeType" th:field="*{employeeType}">
-                            <option value="">-- Select Type --</option>
-                            <option th:each="t : ${employeeTypes}" th:value="${t}" th:text="${t}"></option>
-                        </select>
-                    </div>
 
-                    <div class="col-md-6">
-                        <label for="employmentStatus" class="form-label">Employment Status</label>
-                        <select class="form-select" id="employmentStatus" th:field="*{employmentStatus}">
-                            <option th:each="s : ${employmentStatuses}" th:value="${s}" th:text="${s}"></option>
-                        </select>
-                    </div>
+					<!-- =================================================
+                         PROFILE PHOTO
+                         ================================================= -->
+					<div class="card border border-light-subtle rounded-3 p-3 bg-light-subtle mb-4">
 
-                    <div class="col-12 mt-4"><h6 class="fw-bold text-primary border-bottom pb-2">3. Address & Emergency Contact</h6></div>
+						<div class="d-flex align-items-center gap-3">
 
-                    <div class="col-md-12">
-                        <label for="address" class="form-label">Address</label>
-                        <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="Street, Sector, Building">
-                    </div>
+							<div class="flex-shrink-0">
 
-                    <div class="col-md-4">
-                        <label for="district" class="form-label">District</label>
-                        <input type="text" class="form-control" id="district" th:field="*{district}">
-                    </div>
+								<img id="newEmployeePhotoPreview" class="rounded-circle bg-secondary-subtle"
+									src="/images/default-avatar.svg" alt="Profile photo"
+									style="width: 80px; height: 80px; object-fit: cover;">
 
-                    <div class="col-md-4">
-                        <label for="state" class="form-label">State</label>
-                        <input type="text" class="form-control" id="state" th:field="*{state}">
-                    </div>
+							</div>
 
-                    <div class="col-md-4">
-                        <label for="pinCode" class="form-label">PIN Code</label>
-                        <input type="text" class="form-control" id="pinCode" th:field="*{pinCode}" placeholder="6-digit PIN code">
-                    </div>
+							<div class="flex-grow-1">
 
-                    <div class="col-md-6">
-                        <label for="emergencyContact" class="form-label">Emergency Contact Person / Mobile</label>
-                        <input type="text" class="form-control" id="emergencyContact" th:field="*{emergencyContact}" placeholder="Contact Name & Number">
-                    </div>
-                </div>
+								<h6 class="fw-bold mb-0">
+									Profile Photo
+								</h6>
 
-                <div class="mt-4 pt-3 border-top d-flex gap-2">
-                    <button type="submit" class="btn btn-primary-custom px-4"><i class="bi bi-save-fill me-1"></i> Save Profile</button>
-                    <a th:href="@{/employees}" class="btn btn-outline-secondary">Cancel</a>
-                </div>
-            </form>
-        </div>
-    </main>
-</div>
+								<p class="text-muted small mb-2">
+									JPG, PNG or WEBP. Maximum 5 MB.
+									The uploaded photo is stored against the
+									employee and is shown wherever the employee
+									profile is viewed.
+								</p>
 
-<div th:replace="~{fragments/footer :: footer}"></div>
-<div th:replace="~{fragments/footer :: scripts}"></div>
+								<input class="form-control" type="file" name="photo" id="photoInput"
+									accept="image/jpeg,image/png,image/webp">
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+					<!-- SUPER ADMIN HIGH-LEVEL DEPARTMENT EMPLOYEE -->
+					<div th:if="${user != null and user.roleCode == 'SUPER_ADMIN'}" class="card border border-warning-subtle rounded-3 p-4 mb-4 bg-warning-subtle">
+						<div class="d-flex align-items-start gap-3">
+							<div class="fs-4 text-warning-emphasis"><i class="bi bi-shield-check"></i></div>
+							<div class="flex-grow-1">
+								<h6 class="fw-bold mb-1">Super Admin — Department Designated Employee</h6>
+								<p class="small text-muted mb-3">These officers are still <strong>Employee Profiles</strong>. The Department Designation is a senior designation, not a role or account type.</p>
+								<label class="form-label small fw-bold">Department Designation <span class="text-danger">*</span></label>
+								<select class="form-select" th:field="*{departmentDesignationId}" required>
+									<option value="">Select Department Designation</option>
+									<option th:each="x : ${departmentDesignations}" th:value="${x.id}" th:text="${x.name}"></option>
+								</select>
+								<div class="form-text">Only the active records from <code>department_designation</code> are available to Super Admin.</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- OFFICE SCOPE -->
+					<div class="card border border-primary-subtle rounded-3 p-4 mb-4">
+						<div class="row g-3 align-items-end">
+							<div class="col-md-4">
+								<label class="form-label small fw-bold">Office Type</label>
+								<input class="form-control bg-light" readonly th:value="${user.officeType ?: 'All Office Types'}">
+							</div>
+							<div class="col-md-8">
+								<label class="form-label small fw-bold">Office <span class="text-danger">*</span></label>
+								<select class="form-select" th:field="*{officeId}" required>
+									<option value="">Select Office</option>
+									<option th:each="x : ${offices}" th:value="${x.id}" th:text="${x.officeName}"></option>
+								</select>
+								
+							</div>
+						</div>
+					</div>
+
+					<!-- =================================================
+                         SECTION 01: BASIC DETAILS
+                         ================================================= -->
+					<div class="card border border-light-subtle rounded-3 p-4 mb-4">
+
+						<div class="d-flex align-items-center gap-2 mb-3">
+
+							<span class="badge bg-primary-subtle text-primary fw-bold rounded-pill px-2 py-1">
+								01
+							</span>
+
+							<div>
+
+								<h6 class="fw-bold mb-0">
+									Basic Details
+								</h6>
+
+								<p class="text-muted small mb-0">
+									Identity and contact details used on the employee master profile.
+								</p>
+
+							</div>
+
+						</div>
+
+
+						<div class="row g-3">
+
+							<!-- Full Name -->
+							<div class="col-lg-4">
+
+								<label class="form-label small fw-bold">
+									Full Name
+									<span class="text-danger">*</span>
+								</label>
+
+								<input class="form-control"
+                                    th:field="*{fullName}"
+                                    th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid' : ''"
+                                    required
+                                    placeholder="e.g. Anish Sharma">
+
+                                <div th:if="${#fields.hasErrors('fullName')}"
+                                    class="invalid-feedback d-block"
+                                    th:text="${#fields.errors('fullName')[0] + '-' + employeeForm.fullName}">
+                                    Full Name must contain alphabetic words separated by spaces only
+                                </div>
+
+							</div>
+
+
+							<!-- Gender -->
+							<div class="col-lg-4">
+
+								<label class="form-label small fw-bold">
+									Gender
+									<span class="text-danger">*</span>
+								</label>
+
+								<select class="form-select" th:field="*{gender}" required>
+
+									<option value="">
+										Select Gender
+									</option>
+
+									<option th:each="x:${genders}" th:value="${x}" th:text="${x}">
+									</option>
+
+								</select>
+
+							</div>
+
+
+                            <div class="col-lg-4">
+                                <label class="form-label small fw-bold" for="maritalStatus">Marital Status</label>
+                                <select class="form-select" id="maritalStatus" th:field="*{maritalStatus}">
+                                    <option value="">Select Marital Status</option>
+                                    <option value="SINGLE">Single</option><option value="MARRIED">Married</option>
+                                    <option value="DIVORCED">Divorced</option><option value="WIDOWED">Widowed</option>
+                                    <option value="SEPARATED">Separated</option>
+                                </select>
+                            </div>
+
+							<!-- Mobile -->
+							<div class="col-lg-4">
+
+								<label class="form-label small fw-bold">
+									Mobile Number
+									<span class="text-danger">*</span>
+								</label>
+
+								<input class="form-control"
+                                    th:field="*{mobileNo}"
+                                    th:classappend="${#fields.hasErrors('mobileNo')} ? ' is-invalid' : ''"
+                                    maxlength="10"
+                                    inputmode="numeric"
+                                    required>
+
+                                <div th:if="${#fields.hasErrors('mobileNo')}"
+                                    class="invalid-feedback d-block"
+                                    th:text="${#fields.errors('mobileNo')[0] + '-' + employeeForm.mobileNo}">
+                                    Invalid mobile number
+                                </div>
+
+							</div>
+
+
+							<!-- Email -->
+							<div class="col-lg-6">
+
+								<label class="form-label small fw-bold">
+									Email Address
+								</label>
+
+								<input class="form-control" th:field="*{email}" type="email"
+									placeholder="assam.gov.in" th:classappend="${#fields.hasErrors('email')} ? ' is-invalid' : ''">
+                                <div th:if="${#fields.hasErrors('email')}"
+                                    class="invalid-feedback d-block"
+                                    th:text="${#fields.errors('email')[0] + '-' + employeeForm.email}">
+                                    Email is Invalid
+                                </div>
+
+							</div>
+
+
+							<!-- PwBD -->
+							<div class="col-lg-6">
+								<label class="form-label small fw-bold">Person with Benchmark Disability (PwBD) <span class="text-danger">*</span></label>
+								<select class="form-select" th:field="*{pwbd}" id="pwbd" required onchange="window.refreshCreatePwbdFields && window.refreshCreatePwbdFields()">
+									<option value="">Select PwBD Status</option>
+									<option value="false">No</option>
+									<option value="true">Yes</option>
+								</select>
+								<div class="form-text">Mandatory government employee profile field.</div>
+							</div>
+
+							<!-- PwBD dependent fields: visible only when PwBD = Yes -->
+							<div class="col-lg-6 pwbd-dependent" id="disabilityTypeWrap" hidden>
+								<label class="form-label small fw-bold">Disability Type <span class="text-danger pwbd-required">*</span></label>
+								<select class="form-select" th:field="*{disabilityType}" id="disabilityType">
+									<option value="">Select Disability Type</option>
+									<option value="Visual Impairment">Visual Impairment</option>
+									<option value="Hearing Impairment">Hearing Impairment</option>
+									<option value="Locomotor Disability">Locomotor Disability</option>
+									<option value="Speech and Language Disability">Speech and Language Disability</option>
+									<option value="Multiple Disability">Multiple Disability</option>
+									<option value="Other">Other</option>
+								</select>
+								<div class="invalid-feedback">Disability Type is required when PwBD is Yes.</div>
+							</div>
+							<div class="col-lg-3 pwbd-dependent" id="disabilityPercentageWrap" hidden>
+								<label class="form-label small fw-bold">Disability Percentage <span class="text-danger pwbd-required">*</span></label>
+								<input class="form-control" type="number" th:field="*{disabilityPercentage}" id="disabilityPercentage" min="40" max="100" step="1" placeholder="40">
+								<div class="form-text">Enter 40 to 100.</div>
+							</div>
+							<div class="col-lg-3 pwbd-dependent" id="udidWrap" hidden>
+								<label class="form-label small fw-bold">UDID Number</label>
+								<input class="form-control" th:field="*{udidNumber}" id="udidNumber" maxlength="50" placeholder="UDID Number">
+							</div>
+
+							<!-- Caste -->
+							<div class="col-lg-6">
+
+								<label class="form-label small fw-bold">
+									Caste
+								</label>
+
+								<select class="form-select" th:field="*{casteId}">
+
+									<option value="">
+										Select Caste
+									</option>
+
+									<option th:each="x:${castes}" th:value="${x.id}" th:text="${x.name}">
+									</option>
+
+								</select>
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+					<!-- =================================================
+                         SECTION 02: EMPLOYMENT DATES & TYPE
+                         ================================================= -->
+					<div class="card border border-light-subtle rounded-3 p-4 mb-4">
+
+						<div class="d-flex align-items-center gap-2 mb-3">
+
+							<span class="badge bg-primary-subtle text-primary fw-bold rounded-pill px-2 py-1">
+								02
+							</span>
+
+							<div>
+
+								<h6 class="fw-bold mb-0">
+									Employment Dates & Type
+								</h6>
+
+								<p class="text-muted small mb-0">
+									Retirement Date is automatically calculated
+									based on Date of Birth.
+								</p>
+
+							</div>
+
+						</div>
+
+
+						<div class="row g-3">
+
+							<!-- Date of Birth -->
+							<div class="col-lg-3">
+
+								<label class="form-label small fw-bold">
+									Date of Birth
+									<span class="text-danger">*</span>
+								</label>
+
+								<input id="dateOfBirth" class="form-control" type="date" th:field="*{dateOfBirth}"
+									required th:classappend="${#fields.hasErrors('ageValid')} ? ' is-invalid' : ''">
+                                <div th:if="${#fields.hasErrors('ageValid')}"
+                                    class="invalid-feedback d-block"
+                                    th:text="${#fields.errors('ageValid')[0] + ' - You entered: ' + #temporals.format(employeeForm.dateOfBirth, 'dd-MM-yyyy')}">
+                                    Age is less than 18 - You entered: 10-08-2026
+                                </div>
+
+								<div class="form-text">
+									Retirement is calculated at 60 years.
+								</div>
+
+							</div>
+
+
+							<!-- Retirement Date -->
+							<div class="col-lg-3">
+
+								<label class="form-label small fw-bold">
+									Retirement Date
+								</label>
+
+								<input id="retirementDate" class="form-control bg-light" type="date"
+									th:field="*{retirementDate}" readonly>
+
+								<div class="form-text text-success">
+									Last day of the retirement month.
+								</div>
+
+							</div>
+
+
+							<!-- Joining Date -->
+							<div class="col-lg-3">
+
+								<label class="form-label small fw-bold">
+									Joining Date
+									<span class="text-danger">*</span>
+								</label>
+
+								<input class="form-control" type="date" th:field="*{joiningDate}" required>
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+
+
+					<!-- =================================================
+                         WIZARD BUTTONS
+                         ================================================= -->
+					<div class="d-flex justify-content-between align-items-center mt-4">
+
+						<a class="btn btn-outline-secondary" th:href="@{/employees}">
+							Cancel
+						</a>
+
+						<div class="d-flex gap-2">
+
+							<button type="button" class="btn btn-outline-danger" id="btnClearForm">
+								Clear
+							</button>
+
+							<button type="submit" class="btn btn-primary px-4" id="btnNextStep" data-next-button="true">
+
+								Next
+								<i class="bi bi-arrow-right ms-1"></i>
+
+							</button>
+
+						</div>
+
+					</div>
+
+				</form>
+
+			</div>
+
+		</main>
+
+	</div>
+
+
+	<!-- =============================================================
+         FOOTER
+         ============================================================= -->
+
+	<div th:replace="~{fragments/footer :: footer}"></div>
+
+	<div th:replace="~{fragments/footer :: scripts}"></div>
+
+
+	<!-- =============================================================
+         EMPLOYEE WIZARD
+         ============================================================= -->
+
+	<script th:src="@{/js/employee-wizard.js?v=20260813-2}"></script>
+
+
+	<!-- =============================================================
+         PAGE JAVASCRIPT
+         ============================================================= -->
+
+	<script>
+
+		document.addEventListener('DOMContentLoaded', () => {
+
+			const form = document.getElementById('employeeProfileForm');
+
+			const dob = document.getElementById('dateOfBirth');
+
+			const retirementDate =
+				document.getElementById('retirementDate');
+
+			const photoInput =
+				document.getElementById('photoInput');
+
+			const photoPreview =
+				document.getElementById('newEmployeePhotoPreview');
+
+			const clearBtn =
+				document.getElementById('btnClearForm');
+
+			/* =========================================================
+			   PwBD dependent fields
+			   ========================================================= */
+			const pwbd = document.getElementById('pwbd');
+			const pwbdType = document.getElementById('disabilityType');
+			const pwbdPercentage = document.getElementById('disabilityPercentage');
+			const pwbdDependent = document.querySelectorAll('.pwbd-dependent');
+
+			window.refreshCreatePwbdFields = function refreshPwbdFields() {
+				const yes = pwbd && String(pwbd.value).toLowerCase() === 'true';
+				pwbdDependent.forEach(el => {
+					el.hidden = !yes;
+					el.style.display = yes ? '' : 'none';
+				});
+				if (pwbdType) pwbdType.required = yes;
+				if (pwbdPercentage) pwbdPercentage.required = yes;
+				if (!yes) {
+					if (pwbdType) { pwbdType.required = false; pwbdType.value = ''; }
+					if (pwbdPercentage) { pwbdPercentage.required = false; pwbdPercentage.value = ''; }
+					const udid = document.getElementById('udidNumber');
+					if (udid) udid.value = '';
+				}
+			}
+			if (pwbd) { pwbd.addEventListener('change', window.refreshCreatePwbdFields); window.refreshCreatePwbdFields(); }
+
+			/* =========================================================
+			   1. RETIREMENT DATE CALCULATION
+
+			   Business Rule:
+			   Employee retires on the LAST DAY of the month
+			   in which the employee completes 60 years.
+
+			   Examples:
+
+			   DOB: 15-Aug-1966
+			   60th birthday: 15-Aug-2026
+			   Retirement: 31-Aug-2026
+
+			   DOB: 10-Feb-1966
+			   60th birthday: 10-Feb-2026
+			   Retirement: 28-Feb-2026
+
+			   DOB: 20-Feb-1964
+			   60th birthday: 20-Feb-2024
+			   Retirement: 29-Feb-2024
+			   ========================================================= */
+
+			if (dob && retirementDate) {
+
+				const calculateRetirementDate = () => {
+					if (!dob.value) {
+						retirementDate.value = '';
+						return;
+					}
+
+					const [birthYear, birthMonth, birthDay] = dob.value.split('-').map(Number);
+					const retirement = birthDay === 1
+						? new Date(birthYear + 60, birthMonth - 1, 0)
+						: new Date(birthYear + 60, birthMonth, 0);
+
+					retirementDate.value =
+						`${retirement.getFullYear()}-${String(retirement.getMonth() + 1).padStart(2, '0')}-${String(retirement.getDate()).padStart(2, '0')}`;
+				};
+
+
+				/*
+				 * Recalculate whenever DOB changes.
+				 */
+				dob.addEventListener(
+					'change',
+					calculateRetirementDate
+				);
+
+
+				/*
+				 * Calculate immediately if DOB already
+				 * contains a value, for example during
+				 * validation/edit mode.
+				 */
+				calculateRetirementDate();
+			}
+
+
+			/* =========================================================
+			   2. PROFILE PHOTO LIVE PREVIEW
+			   ========================================================= */
+
+			if (photoInput && photoPreview) {
+
+				photoInput.addEventListener('change', (event) => {
+
+					const file =
+						event.target.files[0];
+
+
+					if (!file) {
+						return;
+					}
+
+
+					/*
+					 * Maximum file size = 5 MB
+					 */
+					const maxSize =
+						5 * 1024 * 1024;
+
+
+					if (file.size > maxSize) {
+
+						alert(
+							'Profile photo must not exceed 5 MB.'
+						);
+
+						photoInput.value = '';
+
+						photoPreview.src =
+							'/images/default-avatar.svg';
+
+						return;
+					}
+
+
+					/*
+					 * Validate image type.
+					 */
+					const allowedTypes = [
+						'image/jpeg',
+						'image/png',
+						'image/webp'
+					];
+
+
+					if (!allowedTypes.includes(file.type)) {
+
+						alert(
+							'Please upload a JPG, PNG or WEBP image.'
+						);
+
+						photoInput.value = '';
+
+						photoPreview.src =
+							'/images/default-avatar.svg';
+
+						return;
+					}
+
+
+					/*
+					 * Display image immediately.
+					 */
+					const reader =
+						new FileReader();
+
+
+					reader.onload =
+						(readerEvent) => {
+
+							photoPreview.src =
+								readerEvent.target.result;
+						};
+
+
+					reader.readAsDataURL(file);
+				});
+			}
+
+
+			/* =========================================================
+			   3. CLEAR FORM
+			   ========================================================= */
+
+			if (clearBtn && form) {
+
+				clearBtn.addEventListener(
+					'click',
+					() => {
+
+						if (
+							confirm(
+								'Are you sure you want to clear all fields?'
+							)
+						) {
+
+							form.reset();
+
+
+							/*
+							 * Reset photo preview.
+							 */
+							if (photoPreview) {
+
+								photoPreview.src =
+									'/images/default-avatar.svg';
+							}
+
+
+							/*
+							 * Retirement date should also be empty
+							 * after clearing the form.
+							 */
+							if (retirementDate) {
+
+								retirementDate.value = '';
+							}
+						}
+					}
+				);
+			}
+
+
+			/* =========================================================
+			   4. FORM VALIDATION
+			   ========================================================= */
+
+			if (form) {
+
+				form.addEventListener(
+					'submit',
+					(event) => {
+
+						/*
+						 * Native HTML5 validation.
+						 */
+						if (dob && retirementDate && dob.value) {
+							const [birthYear, birthMonth, birthDay] = dob.value.split('-').map(Number);
+							const retirement = birthDay === 1
+								? new Date(birthYear + 60, birthMonth - 1, 0)
+								: new Date(birthYear + 60, birthMonth, 0);
+							retirementDate.value =
+								`${retirement.getFullYear()}-${String(retirement.getMonth() + 1).padStart(2, '0')}-${String(retirement.getDate()).padStart(2, '0')}`;
+						}
+
+
+						/*
+						 * Final client-side retirement calculation
+						 * before submitting.
+						 *
+						 * This ensures that even if the user changes
+						 * DOB and immediately clicks Next, the correct
+						 * retirement date is submitted.
+						 */
+						if (
+							dob &&
+							retirementDate &&
+							dob.value
+						) {
+
+							const dobParts =
+								dob.value.split('-');
+
+							const birthYear =
+								Number(dobParts[0]);
+
+							const birthMonth =
+								Number(dobParts[1]);
+
+							const retirementYear =
+								birthYear + 60;
+
+							const lastDay =
+								new Date(
+									retirementYear,
+									birthMonth,
+									0
+								);
+
+							const year =
+								lastDay.getFullYear();
+
+							const month =
+								String(
+									lastDay.getMonth() + 1
+								).padStart(2, '0');
+
+							const day =
+								String(
+									lastDay.getDate()
+								).padStart(2, '0');
+
+							retirementDate.value =
+								`${year}-${month}-${day}`;
+						}
+					}
+				);
+			}
+
+		});
+
+	</script>
+
 </body>
+
 </html>

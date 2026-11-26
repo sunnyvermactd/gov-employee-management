@@ -1,0 +1,2 @@
+package com.gov.ems.repository; import com.gov.ems.entity.Designation; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface DesignationRepository extends JpaRepository<Designation,Long>{
+ Optional<Designation> findByNameIgnoreCaseAndActiveTrue(String name); Optional<Designation> findByCode(String code); List<Designation> findByActiveTrueOrderByDisplayOrderAscNameAsc(); }

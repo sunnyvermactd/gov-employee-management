@@ -22,6 +22,11 @@
         <div class="card-custom p-4">
             <form th:action="@{'/employees/' + ${employeeId} + '/edit'}" th:object="${employeeForm}" method="post">
 
+                <div class="alert alert-info d-flex align-items-start gap-2 mb-3" role="status">
+                    <i class="bi bi-info-circle-fill mt-1"></i>
+                    <div><strong>Profile sections are maintained separately.</strong><br>Service History, Salary History, Qualifications, Training & Skills, and Documents are managed from the dedicated profile tabs.</div>
+                </div>
+
                 <div class="row g-3">
                     <div class="col-12"><h6 class="fw-bold text-primary border-bottom pb-2">1. Personal Information</h6></div>
 
@@ -46,7 +51,7 @@
 
                     <div class="col-md-6">
                         <label for="email" class="form-label">Email Address</label>
-                        <input type="email" class="form-control" id="email" th:field="*{email}">
+                        <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="assam.gov.in">
                     </div>
 
                     <div class="col-md-6">
@@ -54,28 +59,88 @@
                         <input type="text" class="form-control" id="mobileNo" th:field="*{mobileNo}">
                     </div>
 
+                    <div class="col-md-4">
+                        <label for="maritalStatus" class="form-label">Marital Status</label>
+                        <select id="maritalStatus" class="form-select" th:field="*{maritalStatus}">
+                            <option value="">Select Marital Status</option><option value="SINGLE">Single</option>
+                            <option value="MARRIED">Married</option><option value="DIVORCED">Divorced</option>
+                            <option value="WIDOWED">Widowed</option><option value="SEPARATED">Separated</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="alternateMobileNo" class="form-label">Alternate Mobile</label>
+                        <input type="text" class="form-control" id="alternateMobileNo" th:field="*{alternateMobileNo}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="personalEmail" class="form-label">Personal Email</label>
+                        <input type="email" class="form-control" id="personalEmail" th:field="*{personalEmail}" placeholder="assam.gov.in">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="officialEmail" class="form-label">Official Email</label>
+                        <input type="email" class="form-control" id="officialEmail" th:field="*{officialEmail}" placeholder="assam.gov.in">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="panNumber" class="form-label">PAN</label>
+                        <input type="text" class="form-control" id="panNumber" th:field="*{panNumber}" maxlength="10">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="gpfNumber" class="form-label">GPF No.</label>
+                        <input type="text" class="form-control" id="gpfNumber" th:field="*{gpfNumber}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="pranNumber" class="form-label">PRAN</label>
+                        <input type="text" class="form-control" id="pranNumber" th:field="*{pranNumber}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="retirementDate" class="form-label">Retirement Date</label>
+                        <input type="date" class="form-control" id="retirementDate" th:field="*{retirementDate}">
+                    </div>
+
                     <div class="col-12 mt-4"><h6 class="fw-bold text-primary border-bottom pb-2">2. Employment Details</h6></div>
 
                     <div class="col-md-6">
-                        <label for="designation" class="form-label">Designation *</label>
-                        <input type="text" class="form-control" id="designation" th:field="*{designation}" th:classappend="${#fields.hasErrors('designation')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:if="${#fields.hasErrors('designation')}" th:errors="*{designation}">Designation required</div>
+                        <label for="designationId" class="form-label">Designation *</label>
+                        <select class="form-select" id="designationId" th:field="*{designationId}">
+                            <option value="">-- Select Designation --</option>
+                            <option th:each="d : ${designations}" th:value="${d.id}" th:text="${d.name}"></option>
+                        </select>
                     </div>
-
-                    <div class="col-md-3">
+                    <div class="col-md-6">
+                        <label for="casteId" class="form-label">Caste</label>
+                        <select class="form-select" id="casteId" th:field="*{casteId}">
+                            <option value="">-- Select Caste --</option>
+                            <option th:each="c : ${castes}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12 mt-3"><h6 class="fw-bold text-primary border-bottom pb-2">Current Posting</h6></div>
+                    <div class="col-md-4">
+                        <label for="officeId" class="form-label">Office</label>
+                        <select class="form-select" id="officeId" th:field="*{officeId}">
+                            <option value="">-- Select Office --</option>
+                            <option th:each="o : ${offices}" th:value="${o.id}" th:text="${o.officeName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Office</label>
+                        <input type="text" class="form-control" th:value="${user.officeName}" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="fatherName" class="form-label">Father's Name</label>
+                        <input type="text" class="form-control" id="fatherName" th:field="*{fatherName}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="motherName" class="form-label">Mother's Name</label>
+                        <input type="text" class="form-control" id="motherName" th:field="*{motherName}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="spouseName" class="form-label">Spouse Name</label>
+                        <input type="text" class="form-control" id="spouseName" th:field="*{spouseName}">
+                    </div><div class="col-md-3">
                         <label for="joiningDate" class="form-label">Joining Date</label>
                         <input type="date" class="form-control" id="joiningDate" th:field="*{joiningDate}">
                     </div>
 
-                    <div class="col-md-3">
-                        <label for="employeeType" class="form-label">Employee Type</label>
-                        <select class="form-select" id="employeeType" th:field="*{employeeType}">
-                            <option value="">-- Select Type --</option>
-                            <option th:each="t : ${employeeTypes}" th:value="${t}" th:text="${t}"></option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
+                    <div class="col-md-9">
                         <label for="employmentStatus" class="form-label">Employment Status</label>
                         <select class="form-select" id="employmentStatus" th:field="*{employmentStatus}">
                             <option th:each="s : ${employmentStatuses}" th:value="${s}" th:text="${s}"></option>

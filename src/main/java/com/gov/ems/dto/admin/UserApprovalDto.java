@@ -18,10 +18,12 @@ public class UserApprovalDto {
     private String userFullName;
     private String userEmail;
     private String userMobileNo;
-    private Long departmentId;
-    private String departmentName;
+    private String officeType;
+    private String officeName;
     private String roleCode;
+    private String accountType;
     private ApprovalStatus status;
+    private boolean otpBypassed;
     private String remarks;
     private String approvedByName;
     private LocalDateTime approvedAt;

@@ -28,7 +28,7 @@ public class AuthResponse {
         private String fullName;
         private String email;
         private String role;
-        private Long departmentId;
-        private String departmentName;
+        private String officeType;
+        private String officeName;
     }
 }

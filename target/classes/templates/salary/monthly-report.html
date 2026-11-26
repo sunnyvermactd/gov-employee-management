@@ -1,0 +1,122 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/header :: head('Monthly Salary')}"></head>
+
+<body>
+	<div th:replace="~{fragments/navbar :: navbar}"></div>
+	<div class="app-wrapper">
+		<div th:replace="~{fragments/sidebar :: sidebar('salary')}"></div>
+		<main class="main-content">
+			<div th:replace="~{fragments/alerts :: alerts}"></div>
+			<div th:if="${uploadErrors != null and !#lists.isEmpty(uploadErrors)}" class="alert alert-warning shadow-sm">
+				<div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle me-1"></i> Salary upload warnings</div>
+				<ul class="mb-0 small"><li th:each="err : ${uploadErrors}" th:text="${err}"></li></ul>
+			</div>
+			<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+				<div>
+					<h3 class="fw-bold mb-1">Monthly Salary / Payroll</h3>
+					<p class="text-muted mb-0">View one employee, one month, all employees, or all months.</p>
+				</div>
+				<div class="d-flex gap-2 flex-wrap">
+					<form method="post" th:action="@{/salary/upload}" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+						<input class="form-control form-control-sm" type="file" name="file" accept=".xlsx,.xls" required>
+						<button class="btn btn-success btn-sm" type="submit"><i class="bi bi-upload"></i> Upload Annual Salary Statement</button>
+					</form>
+					<a class="btn btn-outline-secondary btn-sm" th:href="@{/salary/template}"><i class="bi bi-download"></i> Excel Template</a>
+					<a class="btn btn-outline-primary btn-sm"
+						th:href="@{/salary/export(employeeCode=${employeeCode},employeeName=${employeeName},periodFrom=${periodFrom},periodTo=${periodTo},officeType=${officeType},officeName=${officeName})}"><i
+							class="bi bi-file-earmark-excel"></i> Export Excel</a></div>
+			</div>
+			<div class="row g-4">
+				<div class="col-xl-12">
+					<div class="card-custom p-4 mb-4">
+						<h5 class="fw-bold mb-3">Salary Filters</h5>
+						<form method="get" th:action="@{/salary}" class="row g-3">
+							<div class="col-md-3"><label class="form-label">Employee Code</label><input
+									class="form-control" name="employeeCode" th:value="${employeeCode}"
+									placeholder="EMP-001"></div>
+							<div class="col-md-3"><label class="form-label">Employee Name</label><input
+									class="form-control" name="employeeName" th:value="${employeeName}"
+									placeholder="FULL NAME"></div>
+							<div class="col-md-2"><label class="form-label">From Month</label><input type="month"
+									class="form-control" name="periodFrom" th:value="${periodFrom}"></div>
+							<div class="col-md-2"><label class="form-label">To Month</label><input type="month"
+									class="form-control" name="periodTo" th:value="${periodTo}"></div>
+							<div class="col-md-2"><label class="form-label">Office Type</label><input
+									class="form-control" name="officeType" th:value="${officeType}"></div>
+							<div class="col-md-3"><label class="form-label">Office</label><input class="form-control"
+									name="officeName" th:value="${officeName}"></div>
+							<div class="col-md-2 d-flex align-items-end"><button
+									class="btn btn-primary w-100">Apply</button></div>
+							<div class="col-md-2 d-flex align-items-end"><a class="btn btn-outline-secondary w-100"
+									th:href="@{/salary}">Reset</a></div>
+						</form>
+					</div>
+					<div class="card-custom p-4">
+						<div class="d-flex justify-content-between align-items-center mb-3">
+							<h5 class="fw-bold mb-0">Monthly Salary Records</h5><span class="badge bg-secondary"
+								th:text="${rows.totalElements + ' records'}">0 records</span>
+						</div>
+						<div class="table-responsive">
+							<table class="table table-sm table-hover align-middle">
+								<thead class="table-light">
+									<tr>
+										<th>Employee</th>
+										<th>Period</th>
+										<th>Basic</th>
+										<th>DA</th>
+										<th>HRA</th>
+										<th>Gross</th>
+										<th>Deduction</th>
+										<th>Net</th>
+										<th>Action</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="x:${rows.content}">
+										<td><b th:text="${x.employeeCode}"></b><br><span
+												th:text="${x.employeeName}"></span></td>
+										<td th:text="${#temporals.format(x.salaryPeriod,'MMM-yyyy')}"></td>
+										<td th:text="${x.basicPay}"></td>
+										<td th:text="${x.dearnessAllowance}"></td>
+										<td th:text="${x.houseRent}"></td>
+										<td class="fw-bold" th:text="${x.grossPay}"></td>
+										<td th:text="${x.totalDeduction}"></td>
+										<td class="fw-bold text-success" th:text="${x.netAmount}"></td>
+										<td><a class="btn btn-sm btn-outline-primary"
+												th:href="@{'/employees/'+${x.employeeId}+'/profile/monthly-salary'}">View</a>
+										</td>
+									</tr>
+									<tr th:if="${rows.empty}">
+										<td colspan="9" class="text-center text-muted py-4">No monthly salary records
+											found.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<nav th:if="${rows.totalPages > 1}" class="mt-3">
+							<ul class="pagination pagination-sm">
+								<li class="page-item" th:classappend="${rows.first?'disabled':''}"><a class="page-link"
+										th:href="@{/salary(page=${rows.number-1},size=${rows.size},employeeCode=${employeeCode},employeeName=${employeeName},periodFrom=${periodFrom},periodTo=${periodTo},officeType=${officeType},officeName=${officeName})}">Previous</a>
+								</li>
+								<li class="page-item" th:each="p:${#numbers.sequence(0,rows.totalPages-1)}"
+									th:if="${p < 10}" th:classappend="${p==rows.number?'active':''}"><a
+										class="page-link" th:text="${p+1}"
+										th:href="@{/salary(page=${p},size=${rows.size},employeeCode=${employeeCode},employeeName=${employeeName},periodFrom=${periodFrom},periodTo=${periodTo},officeType=${officeType},officeName=${officeName})}"></a>
+								</li>
+								<li class="page-item" th:classappend="${rows.last?'disabled':''}"><a class="page-link"
+										th:href="@{/salary(page=${rows.number+1},size=${rows.size},employeeCode=${employeeCode},employeeName=${employeeName},periodFrom=${periodFrom},periodTo=${periodTo},officeType=${officeType},officeName=${officeName})}">Next</a>
+								</li>
+							</ul>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</main>
+	</div>
+	<div th:replace="~{fragments/footer :: footer}"></div>
+	<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+
+</html>

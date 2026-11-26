@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Office Admin Approver Requests')}"></head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('OFFICE_ADMIN_APPROVER')}"></div>
+
+    <main class="main-content OFFICE_ADMIN_APPROVER-page">
+
+        <!-- Page Header -->
+        <div class="OFFICE_ADMIN_APPROVER-page-header">
+            <div>
+                <div class="OFFICE_ADMIN_APPROVER-eyebrow"><i class="bi bi-shield-check"></i> Office Admin Creater / Office Admin Approver Workflow</div>
+                <h2 class="OFFICE_ADMIN_APPROVER-title">Office Admin Approver Requests</h2>
+                <p class="OFFICE_ADMIN_APPROVER-subtitle">Review Office Admin Creater submissions and approve or reject employee profile actions.</p>
+            </div>
+            <div class="OFFICE_ADMIN_APPROVER-header-actions">
+                <a th:href="@{/dashboard}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </a>
+                <a th:href="@{/OFFICE_ADMIN_APPROVER/requests}" class="btn btn-primary-custom">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </a>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div th:if="${successMessage}" class="alert alert-success OFFICE_ADMIN_APPROVER-alert" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${successMessage}">Decision saved successfully.</span>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger OFFICE_ADMIN_APPROVER-alert" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMessage}">Unable to process the request.</span>
+        </div>
+
+        <!-- Workflow summary -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="OFFICE_ADMIN_APPROVER-stat-card">
+                    <div class="OFFICE_ADMIN_APPROVER-stat-icon pending"><i class="bi bi-hourglass-split"></i></div>
+                    <div>
+                        <div class="OFFICE_ADMIN_APPROVER-stat-label">Pending Review</div>
+                        <div class="OFFICE_ADMIN_APPROVER-stat-value" id="pendingCount">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="OFFICE_ADMIN_APPROVER-stat-card">
+                    <div class="OFFICE_ADMIN_APPROVER-stat-icon approved"><i class="bi bi-check2-circle"></i></div>
+                    <div>
+                        <div class="OFFICE_ADMIN_APPROVER-stat-label">Approved</div>
+                        <div class="OFFICE_ADMIN_APPROVER-stat-value" id="approvedCount">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="OFFICE_ADMIN_APPROVER-stat-card">
+                    <div class="OFFICE_ADMIN_APPROVER-stat-icon rejected"><i class="bi bi-x-circle"></i></div>
+                    <div>
+                        <div class="OFFICE_ADMIN_APPROVER-stat-label">Rejected</div>
+                        <div class="OFFICE_ADMIN_APPROVER-stat-value" id="rejectedCount">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Create Requests -->
+        <section class="OFFICE_ADMIN_APPROVER-card mb-4">
+            <div class="OFFICE_ADMIN_APPROVER-card-header">
+                <div>
+                    <div class="section-kicker"><i class="bi bi-person-plus-fill"></i> Employee Profile</div>
+                    <h5 class="OFFICE_ADMIN_APPROVER-card-title">Employee Create Requests</h5>
+                    <p class="OFFICE_ADMIN_APPROVER-card-subtitle">New profiles submitted by Office Admin Creaters remain <strong>Pending</strong> until a Office Admin Approver makes a decision.</p>
+                </div>
+                <span class="request-count" th:text="${#lists.size(createApprovals)} + ' Requests'">0 Requests</span>
+            </div>
+
+            <div class="table-toolbar">
+                <div class="input-group OFFICE_ADMIN_APPROVER-search">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" id="createSearch" class="form-control" placeholder="Search employee, office or office type..." autocomplete="off">
+                </div>
+                <select id="createStatusFilter" class="form-select OFFICE_ADMIN_APPROVER-filter">
+                    <option value="ALL">All Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table OFFICE_ADMIN_APPROVER-table align-middle mb-0" id="createRequestsTable">
+                    <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Office Type</th>
+                        <th>Office</th>
+                        <th>Office Admin Creater</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="create-request-row" th:each="a : ${createApprovals}"
+                        th:attr="data-search=${(a.employeeProfile.fullName ?: '') + ' ' + (a.employeeProfile.officeType ?: '') + ' ' + (a.employeeProfile.officeName ?: '') + ' ' + (a.employeeProfile.createdBy != null ? a.employeeProfile.createdBy.fullName : 'System')},data-status=${a.status}">
+                        <td>
+                            <div class="employee-cell">
+                                <div class="employee-avatar"><i class="bi bi-person-fill"></i></div>
+                                <div>
+                                    <div class="employee-name" th:text="${a.employeeProfile.fullName}">Employee Name</div>
+                                    <div class="employee-id" th:text="${'Employee ID: ' + a.employeeProfile.id}">Employee ID: 1</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="office-type-pill" th:text="${a.employeeProfile.officeType}">ZONE</span></td>
+                        <td><span class="office-name" th:text="${a.employeeProfile.officeName}">Office</span></td>
+                        <td>
+                            <div class="OFFICE_ADMIN_CREATER-name" th:text="${a.employeeProfile.createdBy != null ? a.employeeProfile.createdBy.fullName : 'System'}">System</div>
+                            <div class="OFFICE_ADMIN_CREATER-label">Office Admin Creater</div>
+                        </td>
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${a.status.name() == 'APPROVED'} ? ' status-approved' : (${a.status.name() == 'REJECTED'} ? ' status-rejected' : ' status-pending')"
+                                  th:text="${a.status}">PENDING</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="decision-actions">
+                                <form method="post" th:action="@{/OFFICE_ADMIN_APPROVER/create/{id}/decision(id=${a.employeeProfile.id})}" class="decision-form">
+                                    <input type="hidden" name="decision" value="APPROVED">
+                                    <button type="submit" class="btn btn-sm btn-success decision-btn" title="Approve this employee profile">
+                                        <i class="bi bi-check-lg"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="post" th:action="@{/OFFICE_ADMIN_APPROVER/create/{id}/decision(id=${a.employeeProfile.id})}" class="decision-form">
+                                    <input type="hidden" name="decision" value="REJECTED">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger decision-btn" title="Reject this employee profile">
+                                        <i class="bi bi-x-lg"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                            
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(createApprovals)}" id="createEmptyRow">
+                        <td colspan="6" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <strong>No employee create requests</strong>
+                            <span>There are currently no Office Admin Creater submissions available for your office.</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Update / Delete Requests -->
+        <section class="OFFICE_ADMIN_APPROVER-card">
+            <div class="OFFICE_ADMIN_APPROVER-card-header">
+                <div>
+                    <div class="section-kicker"><i class="bi bi-pencil-square"></i> Employee Changes</div>
+                    <h5 class="OFFICE_ADMIN_APPROVER-card-title">Update / Delete Requests</h5>
+                    <p class="OFFICE_ADMIN_APPROVER-card-subtitle">Review Office Admin Creater changes before they are applied to the employee profile.</p>
+                </div>
+                <span class="request-count" th:text="${#lists.size(requests)} + ' Requests'">0 Requests</span>
+            </div>
+
+            <div class="table-toolbar">
+                <div class="input-group OFFICE_ADMIN_APPROVER-search">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" id="changeSearch" class="form-control" placeholder="Search employee, action, office or Office Admin Creater..." autocomplete="off">
+                </div>
+                <select id="changeStatusFilter" class="form-select OFFICE_ADMIN_APPROVER-filter">
+                    <option value="ALL">All Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table OFFICE_ADMIN_APPROVER-table align-middle mb-0" id="changeRequestsTable">
+                    <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Action</th>
+                        <th>Office</th>
+                        <th>Office Admin Creater</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="change-request-row" th:each="r : ${requests}"
+                        th:attr="data-search=${(r.employee != null ? r.employee.fullName : '') + ' ' + (r.action ?: '') + ' ' + (r.officeName ?: '') + ' ' + (r.OFFICE_ADMIN_CREATER != null ? r.OFFICE_ADMIN_CREATER.email : '')},data-status=${r.status}">
+                        <td>
+                            <div class="employee-cell">
+                                <div class="employee-avatar"><i class="bi bi-person-fill"></i></div>
+                                <div>
+                                    <div class="employee-name" th:text="${r.employee != null ? r.employee.fullName : 'Employee'}">Employee</div>
+                                    <div class="employee-id" th:text="${r.employee != null ? 'Employee ID: ' + r.employee.id : ''}">Employee ID</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="action-pill" th:text="${r.action}">UPDATE</span>
+                        </td>
+                        <td><span class="office-name" th:text="${r.officeName}">Office</span></td>
+                        <td>
+                            <div class="OFFICE_ADMIN_CREATER-name" th:text="${r.OFFICE_ADMIN_CREATER != null ? r.OFFICE_ADMIN_CREATER.email : 'System'}">Office Admin Creater</div>
+                            <div class="OFFICE_ADMIN_CREATER-label">Submitted by Office Admin Creater</div>
+                        </td>
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${r.status == 'APPROVED'} ? ' status-approved' : (${r.status == 'REJECTED'} ? ' status-rejected' : ' status-pending')"
+                                  th:text="${r.status}">PENDING</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="decision-actions">
+                                <form method="post" th:action="@{/OFFICE_ADMIN_APPROVER/requests/{id}/decision(id=${r.id})}" class="decision-form">
+                                    <input type="hidden" name="decision" value="APPROVED">
+                                    <button type="submit" class="btn btn-sm btn-success decision-btn">
+                                        <i class="bi bi-check-lg"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="post" th:action="@{/OFFICE_ADMIN_APPROVER/requests/{id}/decision(id=${r.id})}" class="decision-form">
+                                    <input type="hidden" name="decision" value="REJECTED">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger decision-btn">
+                                        <i class="bi bi-x-lg"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                            
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(requests)}">
+                        <td colspan="6" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <strong>No update or delete requests</strong>
+                            <span>There are currently no Office Admin Creater changes waiting for review.</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="OFFICE_ADMIN_APPROVER-workflow-note mt-4">
+            <div class="workflow-icon"><i class="bi bi-shield-lock-fill"></i></div>
+            <div>
+                <strong>Office Admin Creater → Pending → Office Admin Approver → Approved / Rejected</strong>
+                <p class="mb-0">Office Admin Creater actions remain pending until a Office Admin Approver approves them. Rejected requests are not treated as approved changes.</p>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+
+<script>
+(function () {
+    function setupTable(tableId, searchId, statusId, rowClass) {
+        const table = document.getElementById(tableId);
+        const search = document.getElementById(searchId);
+        const status = document.getElementById(statusId);
+        if (!table || !search || !status) return;
+
+        const rows = Array.from(table.querySelectorAll('tbody tr.' + rowClass));
+
+        function filterRows() {
+            const term = search.value.trim().toLowerCase();
+            const selected = status.value.toUpperCase();
+            rows.forEach(function (row) {
+                const text = (row.dataset.search || '').toLowerCase();
+                const rowStatus = (row.dataset.status || '').toUpperCase();
+                const matchesText = !term || text.includes(term);
+                const matchesStatus = selected === 'ALL' || rowStatus === selected;
+                row.style.display = matchesText && matchesStatus ? '' : 'none';
+            });
+        }
+
+        search.addEventListener('input', filterRows);
+        status.addEventListener('change', filterRows);
+    }
+
+    function updateCounters() {
+        const statuses = [];
+        document.querySelectorAll('[data-status]').forEach(function (el) {
+            const status = (el.dataset.status || '').toUpperCase();
+            if (status) statuses.push(status);
+        });
+        const count = function (value) { return statuses.filter(function (s) { return s === value; }).length; };
+        const pending = document.getElementById('pendingCount');
+        const approved = document.getElementById('approvedCount');
+        const rejected = document.getElementById('rejectedCount');
+        if (pending) pending.textContent = count('PENDING');
+        if (approved) approved.textContent = count('APPROVED');
+        if (rejected) rejected.textContent = count('REJECTED');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        setupTable('createRequestsTable', 'createSearch', 'createStatusFilter', 'create-request-row');
+        setupTable('changeRequestsTable', 'changeSearch', 'changeStatusFilter', 'change-request-row');
+        updateCounters();
+
+        document.querySelectorAll('.decision-form').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                const button = form.querySelector('button[type="submit"]');
+                if (button) {
+                    button.disabled = true;
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Processing...';
+                }
+            });
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

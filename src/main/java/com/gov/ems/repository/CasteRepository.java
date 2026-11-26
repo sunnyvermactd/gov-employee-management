@@ -1,0 +1,1 @@
+package com.gov.ems.repository; import com.gov.ems.entity.Caste; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface CasteRepository extends JpaRepository<Caste,Long>{ Optional<Caste> findByCode(String code); List<Caste> findByActiveTrueOrderByDisplayOrderAscNameAsc(); }

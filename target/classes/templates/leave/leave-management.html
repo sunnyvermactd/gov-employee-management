@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Leave Management')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('leaves')}"></div>
+    <main class="main-content"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold mb-1">Leave Management</h2></div><nav class="mb-3"><a class="btn btn-primary btn-sm" href="/leaves">Leave Management</a> <a class="btn btn-outline-primary btn-sm" href="/leaves/master" sec:authorize="hasRole('OFFICE_ADMIN_CREATER')">Leave Master</a> <a class="btn btn-outline-primary btn-sm" href="/leaves/approvals" sec:authorize="hasRole('OFFICE_ADMIN_APPROVER')">Leave Approvals</a></nav><div class="alert alert-success" th:if="${success}" th:text="${success}"></div><div class="alert alert-danger" th:if="${error}" th:text="${error}"></div><section class="card p-3 mb-4"><h5>Select Employee</h5><form action="/leaves" class="row g-2" method="get"><div class="col-md-9"><select class="form-select" name="employeeId" required="" th:disabled="${role == 'EMPLOYEE'}"><option value="">Select employee</option><option th:each="e:${employees}" th:selected="${e.id == selected}" th:text="${e.employeeCode+' - '+e.fullName}" th:value="${e.id}"></option></select></div><div class="col-md-3" th:unless="${role == 'EMPLOYEE'}"><button class="btn btn-primary w-100">View Employee</button></div></form></section>
+<div th:if="${selected != null}"><section class="card p-3 mb-4"><h5>Available Leave Balance</h5><table class="table table-sm"><thead><tr><th>Leave Type</th><th>Available Days</th></tr></thead><tbody><tr th:each="b:${balances}"><td th:text="${b.leaveType.name}"></td><td th:text="${b.availableDays}"></td></tr></tbody></table></section>
+<section class="card p-3 mb-4" th:unless="${role == 'OFFICE_ADMIN_APPROVER'}">
+ <h5>Apply for Leave</h5>
+ <form action="/leaves/apply" class="row g-3" method="post" id="leaveApplyForm">
+  <input name="employeeId" th:value="${selected}" type="hidden"/>
+  <div class="col-md-4"><label class="form-label">Leave Type</label><select class="form-select" name="leaveTypeId" required><option th:each="t:${types}" th:text="${t.name}" th:value="${t.id}"></option></select></div>
+  <div class="col-md-4"><label class="form-label">From Date</label><input class="form-control" id="leaveFromDate" name="fromDate" required type="date"/></div>
+  <div class="col-md-4"><label class="form-label">To Date</label><input class="form-control" id="leaveToDate" name="toDate" required type="date"/></div>
+  <div class="col-md-6"><label class="form-label">Leave Duration</label><select class="form-select" id="leaveDayType" name="dayType"><option value="FULL_DAY">Full Day</option><option value="HALF_DAY">Half Day (0.5 day)</option></select></div>
+  <div class="col-md-6" id="leaveHalfSessionSection" hidden><label class="form-label">Half Day Session</label><select class="form-select" id="leaveHalfSession" name="halfSession"><option value="">Select half</option><option value="FIRST_HALF">First Half (Morning)</option><option value="SECOND_HALF">Second Half (Afternoon)</option></select></div>
+  <div class="col-12"><div class="alert alert-info mb-0" role="status" aria-live="polite"><strong>Number of leave days: <span id="leaveCalculatedDays">—</span></strong><span class="ms-2" id="leaveDaysInfo">Select From Date and To Date.</span></div></div>
+  <div class="col-12"><label class="form-label">Reason</label><textarea class="form-control" maxlength="1000" name="reason" rows="2"></textarea></div>
+  <div class="col-12"><button class="btn btn-primary" id="submitLeaveButton" type="submit">Submit Leave</button></div>
+ </form>
+</section>
+<section class="card p-3"><h5>Leave History</h5><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Duration</th><th>Status</th><th>Remarks</th></tr></thead><tbody><tr th:each="l:${history}"><td th:text="${l.leaveType.name}"></td><td th:text="${l.fromDate}"></td><td th:text="${l.toDate}"></td><td th:text="${l.numberOfDays}"></td><td th:text="${l.dayType == 'HALF_DAY' ? (l.halfSession == 'FIRST_HALF' ? 'First Half' : 'Second Half') : 'Full Day'}"></td><td th:text="${l.status}"></td><td th:text="${l.remarks}"></td></tr></tbody></table></div></section></div></main>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+<script>
+(function () {
+ const form=document.getElementById('leaveApplyForm');
+ if(!form)return;
+ const from=document.getElementById('leaveFromDate'), to=document.getElementById('leaveToDate');
+ const dayType=document.getElementById('leaveDayType'), halfSection=document.getElementById('leaveHalfSessionSection');
+ const half=document.getElementById('leaveHalfSession'), days=document.getElementById('leaveCalculatedDays');
+ const info=document.getElementById('leaveDaysInfo'), submit=document.getElementById('submitLeaveButton');
+ function parseDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;const x=new Date(value+'T00:00:00Z');return Number.isNaN(x.getTime())?null:x;}
+ function update(){
+  const isHalf=dayType.value==='HALF_DAY';
+  halfSection.hidden=!isHalf;
+  half.required=isHalf;
+  if(!isHalf)half.value='';
+  if(isHalf && from.value && to.value!==from.value)to.value=from.value;
+  to.min=from.value||'';
+  to.max=isHalf?(from.value||''):'';
+  const start=parseDate(from.value),end=parseDate(to.value);
+  let error='';let count=null;
+  if(!start || !end)error='Select From Date and To Date.';
+  else if(end<start)error='To Date cannot be before From Date.';
+  else if(isHalf && !half.value)error='Select First Half or Second Half.';
+  else count=isHalf?0.5:Math.round((end.getTime()-start.getTime())/86400000)+1;
+  days.textContent=count===null?'—':String(count);
+  info.textContent=count===null?error:(isHalf?'Half day ('+(half.value==='FIRST_HALF'?'Morning':'Afternoon')+').':'Calendar days, including start and end dates.');
+  submit.disabled=count===null;
+  return count!==null;
+ }
+ from.addEventListener('change',()=>{if(dayType.value==='HALF_DAY')to.value=from.value;update();});
+ to.addEventListener('change',update);dayType.addEventListener('change',()=>{if(dayType.value==='HALF_DAY' && from.value)to.value=from.value;update();});
+ half.addEventListener('change',update);
+ form.addEventListener('submit',function(event){if(!update()){event.preventDefault();return;} submit.disabled=true;});
+ update();
+})();
+</script>
+</body>
+</html>

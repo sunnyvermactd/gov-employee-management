@@ -1,4 +1,12 @@
-com\gov\ems\AuthServiceTest.class
-com\gov\ems\OneDepartmentAdminRuleTest.class
-com\gov\ems\DepartmentIsolationTest$1.class
-com\gov\ems\DepartmentIsolationTest.class
+com\gov\ems\service\EmployeeTransferDocumentsTest.class
+com\gov\ems\validation\EmployeeProfileBusinessValidationServicePranTest.class
+com\gov\ems\service\AdminApprovalWorkflowTest.class
+com\gov\ems\service\EmployeeTransferLatestStatusTest.class
+com\gov\ems\service\EmployeeProfileCharacterLimitsTest.class
+com\gov\ems\service\SignupReapplicationTest.class
+com\gov\ems\service\AdminAuditHistoryServiceTest.class
+com\gov\ems\service\EmployeeProfileCharacterLimitsTest$QualificationField.class
+com\gov\ems\validation\EmployeeProfileBusinessValidationServiceDateAndProviderTest.class
+com\gov\ems\service\EmployeeProfileCharacterLimitsTest$TrainingField.class
+com\gov\ems\config\BusinessRequestAuditInterceptorTest.class
+com\gov\ems\service\EmployeeTransferRevertTest.class

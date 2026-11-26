@@ -1,0 +1,2 @@
+package com.gov.ems.repository; import com.gov.ems.entity.EmployeeServiceHistory; import org.springframework.data.jpa.repository.JpaRepository; import org.springframework.data.jpa.repository.Query; import java.time.LocalDate; import java.util.*; public interface EmployeeServiceHistoryRepository extends JpaRepository<EmployeeServiceHistory,Long>{
+ List<EmployeeServiceHistory> findByEmployeeIdOrderByFromDateDesc(Long employeeId); Optional<EmployeeServiceHistory> findByEmployeeIdAndToDateIsNull(Long employeeId); long countByEmployeeId(Long employeeId); }

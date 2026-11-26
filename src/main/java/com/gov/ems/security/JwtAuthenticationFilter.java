@@ -1,5 +1,8 @@
 package com.gov.ems.security;
 
+import com.gov.ems.common.enums.ApprovalStatus;
+import com.gov.ems.repository.AppUserRepository;
+import com.gov.ems.repository.UserApprovalRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -9,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -23,7 +25,8 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtils jwtUtils;
-    private final UserDetailsServiceImpl userDetailsService;
+    private final AppUserRepository userRepository;
+    private final UserApprovalRepository userApprovalRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -33,9 +36,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String jwt = parseJwt(request);
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
                 String username = jwtUtils.getUsernameFromJwtToken(jwt);
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-
-                if (userDetails.isEnabled() && userDetails.isAccountNonLocked()) {
+                Long userId = jwtUtils.getUserIdFromJwtToken(jwt);
+                // A JWT captures the state at login. A rejected/deleted account must
+                // be disabled immediately, even if the browser still has that JWT.
+                var currentUser = userId == null ? null : userRepository.findById(userId).orElse(null);
+                boolean activeApproval = currentUser != null && userApprovalRepository
+                        .findByUserId(userId)
+                        .map(a -> a.getStatus() == ApprovalStatus.APPROVED)
+                        .orElse(true); // Legacy / bootstrap accounts may have no approval row.
+                if (currentUser != null && currentUser.isEnabled() && !currentUser.isAccountLocked()
+                        && currentUser.getEmail().equalsIgnoreCase(username) && activeApproval) {
+                    UserPrincipal userDetails = new UserPrincipal(currentUser);
+                    var webSession = request.getSession(true);
+                    long loginAt = jwtUtils.getIssuedAtEpochMs(jwt);
+                    long logoutAt = jwtUtils.getExpirationEpochMs(jwt);
+                    webSession.setAttribute("emsLoginAt", loginAt);
+                    webSession.setAttribute("emsLogoutAt", logoutAt);
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     userDetails,

@@ -10,10 +10,12 @@ import java.util.Optional;
 @Repository
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     Optional<AppUser> findByEmail(String email);
+    Optional<AppUser> findByEmailIgnoreCase(String email);
     boolean existsByEmail(String email);
     boolean existsByMobileNo(String mobileNo);
     
-    boolean existsByDepartmentIdAndRoleRoleCodeAndEnabledTrue(Long departmentId, RoleCode roleCode);
-    
-    Optional<AppUser> findByDepartmentIdAndRoleRoleCodeAndEnabledTrue(Long departmentId, RoleCode roleCode);
+    boolean existsByOfficeTypeIgnoreCaseAndOfficeNameIgnoreCaseAndRoleRoleCodeAndEnabledTrue(String officeType, String officeName, RoleCode roleCode);
+    boolean existsByOfficeTypeIgnoreCaseAndOfficeNameIgnoreCaseAndRoleRoleCodeAndEnabledTrueAndIdNot(String officeType, String officeName, RoleCode roleCode, Long id);
+	Optional<AppUser> findByMobileNo(String value);
+    Optional<AppUser> findByEmployeeCode(String employeeCode);
 }

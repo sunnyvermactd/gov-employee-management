@@ -1,0 +1,136 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Employee Profile - Transfer History</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/employee-wizard.css}">
+</head>
+<body>
+<div class="wizard">
+    <div th:replace="~{fragments/profile-header :: profileHeader}"></div>
+    <div class="cardx">
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+        <div class="step-heading">
+            <div>
+                <span class="step-kicker">Step 5 of 13</span>
+                <h4>Transfer History</h4>
+                <p>Maintain complete posting/transfer history. Office Type filters Office.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table table-hover align-middle">
+                <thead><tr>
+                    <th>Account Type</th><th>Office Type</th><th>Office</th>
+                    <th>Designation</th><th>Joining Date</th><th>To Date</th><th>Sanction Number</th>
+                    <th>Sanction Date</th><th>Documents</th><th>Remarks</th><th>Actions</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="x:${records}">
+                    <td th:text="${x.accountType ?: '-'}"></td>
+                    <td th:text="${x.officeTypeName ?: '-'}"></td>
+                    <td th:text="${x.officeName ?: '-'}"></td>
+                    
+                    <td th:text="${x.designationName ?: '-'}"></td>
+                    <td th:text="${x.fromDate ?: '-'}"></td>
+                    <td th:text="${x.toDate ?: 'Present'}"></td>
+                    <td th:text="${x.orderNumber ?: '-'}"></td>
+                    <td th:text="${x.orderDate ?: '-'}"></td>
+                    <td>
+                        <div class="d-flex flex-column gap-1"><a th:each="doc:${x.documents}"
+ th:href="@{'/employees/'+${employeeId}+'/profile/service-history/'+${x.id}+'/documents/'+${doc.documentType}}"
+ th:text="${doc.documentType == 'TRANSFER_ORDER' ? 'Transfer Order' : (doc.documentType == 'MOVEMENT_ORDER' ? 'Movement Order' : (doc.documentType == 'RELEASE_ORDER' ? 'Release Order' : 'Joining Letter'))} + ': ' + ${doc.fileName}"></a>
+<a th:if="${#lists.isEmpty(x.documents) and x.orderCopyFileName != null}" class="btn btn-sm btn-outline-secondary" target="_blank"
+ th:href="@{'/employees/'+${employeeId}+'/profile/service-history/'+${x.id}+'/order-copy'}">Legacy Order Copy</a>
+<span th:if="${#lists.isEmpty(x.documents) and x.orderCopyFileName == null}">-</span></div>
+                    </td>
+                    <td th:text="${x.remarks ?: '-'}"></td>
+                    <td><a class="btn btn-sm btn-outline-primary"
+                           th:href="@{'/employees/'+${employeeId}+'/profile/service-history'(editId=${x.id},editMode=true)}">Edit</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(records)}">
+                    <td colspan="11" class="text-center text-muted">No transfer history added yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <form id="wizardForm" data-wizard-form th:object="${form}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:field="*{recordId}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Office Type <span class="text-danger">*</span></label>
+                    <select id="historyOfficeType" class="form-select" th:field="*{officeTypeCode}" required>
+                        <option value="">Select Office Type</option>
+                        <option th:each="x:${officeTypes}" th:value="${x.code}" th:text="${x.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Office <span class="text-danger">*</span></label>
+                    <select id="historyOffice" class="form-select" th:field="*{officeId}" required>
+                        <option value="">Select Office</option>
+                        <option th:each="x:${allOffices}" th:value="${x.id}"
+                                th:attr="data-office-type=${x.officeType.code}" th:text="${x.officeName}"></option>
+                    </select>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Designation <span class="text-danger">*</span></label>
+                    <select class="form-select" th:field="*{designationId}" required>
+                        <option value="">Select Designation</option>
+                        <option th:each="x:${designations}" th:value="${x.id}" th:text="${x.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Joining Date <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" th:field="*{fromDate}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">To Date</label>
+                    <input type="date" class="form-control" th:field="*{toDate}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Sanction Number</label>
+                    <input class="form-control" th:field="*{orderNumber}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Sanction Date</label>
+                    <input type="date" class="form-control" th:field="*{orderDate}">
+                </div>
+                <div class="col-md-6"><label class="form-label">Transfer Order <span class="text-danger" th:if="${form.recordId == null}">*</span></label>
+<input class="form-control" type="file" name="transferOrder" accept=".pdf,.jpg,.jpeg,.png" th:required="${form.recordId == null}"></div>
+<div class="col-md-6"><label class="form-label">Movement Order <span class="text-danger" th:if="${form.recordId == null}">*</span></label>
+<input class="form-control" type="file" name="movementOrder" accept=".pdf,.jpg,.jpeg,.png" th:required="${form.recordId == null}"></div>
+<div class="col-md-6"><label class="form-label">Release Order <span class="text-danger" th:if="${form.recordId == null}">*</span></label>
+<input class="form-control" type="file" name="releaseOrder" accept=".pdf,.jpg,.jpeg,.png" th:required="${form.recordId == null}"></div>
+<div class="col-md-6"><label class="form-label">Joining Letter (optional)</label>
+<input class="form-control" type="file" name="joiningLetter" accept=".pdf,.jpg,.jpeg,.png"></div>
+<div class="col-12"><div class="form-text">Each file may be PDF, JPG or PNG, maximum 5 MB. Three documents are mandatory on new entries. Existing documents are kept unless replaced during editing.</div></div>
+                <div class="col-12">
+                    <label class="form-label">Remarks</label>
+                    <textarea class="form-control" th:field="*{remarks}"></textarea>
+                </div>
+            </div>
+            <div class="wizard-actions">
+                <a class="btn btn-outline-secondary" th:href="@{'/employees/'+${employeeId}+'/profile/posting'}">Previous</a>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-danger" data-clear-form="wizardForm">Clear</button>
+                    <button class="btn btn-outline-primary" name="action" value="add">Save &amp; Add Another</button>
+                    <button class="btn btn-primary" name="action" value="continue" data-next-button>Save &amp; Continue</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+<script>document.addEventListener('DOMContentLoaded',function(){
+const type=document.getElementById('historyOfficeType'),office=document.getElementById('historyOffice');
+if(!type||!office)return;const opts=Array.from(office.options);
+function refresh(){const selected=office.value;opts.forEach((o,i)=>{if(i>0)o.hidden=!!type.value&&o.dataset.officeType!==type.value;});
+if(selected&&office.selectedOptions[0]&&office.selectedOptions[0].hidden)office.value='';}
+type.addEventListener('change',refresh);refresh();});</script>
+<script th:src="@{/js/employee-wizard.js?v=20260821-2}"></script>
+</body>
+</html>

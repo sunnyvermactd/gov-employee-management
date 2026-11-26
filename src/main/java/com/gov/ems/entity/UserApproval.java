@@ -33,6 +33,15 @@ public class UserApproval {
     @Column(length = 500)
     private String remarks;
 
+    // An explicit Super Admin decision, never mistaken for actual OTP verification.
+    @Column(name = "otp_bypassed", nullable = false)
+    @Builder.Default
+    private boolean otpBypassed = false;
+
+    // The timestamp of the most recent application (including re-applications).
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approved_by")
     private AppUser approvedBy;

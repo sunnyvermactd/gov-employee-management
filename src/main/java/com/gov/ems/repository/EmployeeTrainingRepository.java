@@ -1,0 +1,1 @@
+package com.gov.ems.repository; import com.gov.ems.entity.EmployeeTraining; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface EmployeeTrainingRepository extends JpaRepository<EmployeeTraining,Long>{ List<EmployeeTraining> findByEmployeeIdOrderByFromDateDesc(Long employeeId); }

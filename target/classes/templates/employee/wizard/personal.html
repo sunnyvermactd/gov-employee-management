@@ -1,0 +1,607 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Employee Profile - Personal Information</title>
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/css/employee-wizard.css}">
+</head>
+
+<body>
+
+	<div class="wizard">
+
+		<div th:replace="~{fragments/profile-header :: profileHeader}"></div>
+
+		<div class="cardx wizard-card">
+
+			<div class="step-heading">
+				<div>
+					<span class="step-kicker">Step 1 of 13</span>
+
+					<h4>Personal Information</h4>
+
+					<p>
+						Enter the employee's core personal and contact details.
+						Required fields are marked with
+						<span class="text-danger">*</span>.
+					</p>
+				</div>
+			</div>
+
+
+			<form id="wizardForm" data-wizard-form th:action="@{'/employees/' + ${employeeId} + '/profile/personal'(editMode=${editMode})}" th:object="${form}"
+				method="post" enctype="multipart/form-data" novalidate>
+
+
+				<!-- =========================================================
+				     PROFILE PHOTO
+				     ========================================================= -->
+
+				<div class="photo-section mb-4">
+
+					<div class="photo-upload-preview">
+
+						<img class="js-profile-photo-preview" id="personalPhotoPreview" th:src="${hasProfilePhoto}
+									? @{/employees/{id}/profile/photo(id=${employeeId})}
+									: @{/images/default-avatar.svg}" alt="Employee profile photo">
+
+					</div>
+
+
+					<div class="flex-grow-1">
+
+						<div class="section-label">
+							Profile Photo
+						</div>
+
+						<p class="text-muted small mb-2">
+							JPG, PNG or WEBP. Maximum 5 MB.
+							The uploaded photo is stored against the employee
+							and is shown wherever the employee profile is viewed.
+						</p>
+
+						<input class="form-control" type="file" name="photo" accept="image/jpeg,image/png,image/webp"
+							data-photo-preview-input>
+
+
+						<div class="small text-muted mt-2" th:if="${hasProfilePhoto}">
+
+							<i class="bi bi-check-circle-fill text-success me-1"></i>
+
+							Photo already uploaded.
+							Choose another file only if you want to replace it.
+
+						</div>
+
+					</div>
+
+				</div>
+
+
+				<!-- =========================================================
+				     SECTION 01 - BASIC DETAILS
+				     ========================================================= -->
+
+				<div class="section-panel">
+
+					<div class="section-title">
+
+						<span>01</span>
+
+						<div>
+							<h6>Basic Details</h6>
+
+							<small>
+								Identity and contact details used on the employee
+								master profile.
+							</small>
+						</div>
+
+					</div>
+
+
+					<div class="row g-3">
+
+
+						<!-- Full Name -->
+
+						<div class="col-lg-6">
+
+							<label class="form-label">
+								Full Name
+								<span class="text-danger">*</span>
+							</label>
+
+							<input class="form-control" th:field="*{fullName}" id="fullName"
+								placeholder="e.g. Anish Sharma" maxlength="30" pattern="[A-Za-z]+( [A-Za-z]+)*" autocomplete="name"
+								th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''" required>
+
+							<div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('fullName')}"
+								th:errors="*{fullName}">
+								Invalid name
+							</div>
+
+						</div>
+
+
+						<!-- Gender -->
+
+						<div class="col-lg-3">
+
+							<label class="form-label">
+								Gender
+								<span class="text-danger">*</span>
+							</label>
+
+							<select class="form-select" th:field="*{gender}"
+								th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid' : ''" required>
+
+								<option value="">
+									Select Gender
+								</option>
+
+								<option th:each="x : ${genders}" th:value="${x}" th:text="${x}">
+								</option>
+
+							</select>
+
+							<div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('gender')}"
+								th:errors="*{gender}">
+								Gender required
+							</div>
+
+						</div>
+
+
+                        <div class="col-lg-3">
+                            <label class="form-label">Marital Status</label>
+                            <select class="form-select" th:field="*{maritalStatus}">
+                                <option value="">Select Marital Status</option>
+                                <option value="SINGLE">Single</option><option value="MARRIED">Married</option>
+                                <option value="DIVORCED">Divorced</option><option value="WIDOWED">Widowed</option>
+                                <option value="SEPARATED">Separated</option>
+                            </select>
+                        </div>
+						<!-- Mobile Number -->
+
+						<div class="col-lg-3">
+
+							<label class="form-label">
+								Mobile Number
+								<span class="text-danger">*</span>
+							</label>
+
+							<input class="form-control" th:field="*{mobileNo}" id="mobileNo" maxlength="10"
+								minlength="10" inputmode="numeric" pattern="[0-9]{10}" autocomplete="tel" placeholder="10-digit mobile number"
+								th:classappend="${#fields.hasErrors('mobileNo')} ? 'is-invalid' : ''" required>
+
+							<div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('mobileNo')}"
+								th:errors="*{mobileNo}">
+								Invalid Mobile
+							</div>
+
+						</div>
+
+
+						<!-- PwBD / Disability Status -->
+						<div class="col-lg-6">
+							<label class="form-label">Person with Benchmark Disability (PwBD) <span class="text-danger">*</span></label>
+							<select class="form-select" th:field="*{pwbd}" id="pwbd" required>
+								<option value="">Select PwBD Status</option><option value="false">No</option><option value="true">Yes</option>
+							</select>
+							<div class="form-text">Select Yes only when the employee is a Person with Benchmark Disability.</div>
+						</div>
+						<div class="col-lg-6 pwbd-detail">
+							<label class="form-label">Type of Disability <span class="text-danger pwbd-required">*</span></label>
+							<input class="form-control" th:field="*{disabilityType}" id="disabilityType" maxlength="100" placeholder="As per disability certificate">
+						</div>
+						<div class="col-lg-3 pwbd-detail">
+							<label class="form-label">Disability Percentage <span class="text-danger pwbd-required">*</span></label>
+							<input class="form-control" type="number" min="40" max="100" th:field="*{disabilityPercentage}" id="disabilityPercentage" placeholder="40">
+						</div>
+						<div class="col-lg-3 pwbd-detail">
+							<label class="form-label">UDID Card Number</label>
+							<input class="form-control" th:field="*{udidNumber}" id="udidNumber" maxlength="50" placeholder="UDID number">
+						</div>
+
+						<!-- Email -->
+
+						<div class="col-lg-6">
+
+							<label class="form-label">
+								Email Address
+							</label>
+
+							<input class="form-control" th:field="*{email}" type="email"
+								placeholder="assam.gov.in"
+								th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''">
+
+							<div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('email')}"
+								th:errors="*{email}">
+								Invalid Email
+							</div>
+
+						</div>
+
+
+
+						<!-- Caste -->
+
+						<div class="col-lg-6">
+
+							<label class="form-label">
+								Caste
+							</label>
+
+							<select class="form-select" th:field="*{casteId}">
+
+								<option value="">
+									Select Caste
+								</option>
+
+								<option th:each="x : ${castes}" th:value="${x.id}" th:text="${x.name}">
+								</option>
+
+							</select>
+
+						</div>
+
+					</div>
+
+				</div>
+
+
+				<!-- =========================================================
+				     SECTION 02 - EMPLOYMENT DATES & TYPE
+				     ========================================================= -->
+
+				<div class="section-panel">
+
+					<div class="section-title">
+
+						<span>02</span>
+
+						<div>
+
+							<h6>Employment Dates &amp; Type</h6>
+
+							<small>
+								These four fields belong to Personal Information.
+								Retirement Date is calculated by the service layer.
+							</small>
+
+						</div>
+
+					</div>
+
+
+					<div class="row g-3">
+
+
+						<!-- Date of Birth -->
+
+						<div class="col-lg-3">
+
+							<label class="form-label">
+								Date of Birth
+								<span class="text-danger">*</span>
+							</label>
+
+							<input class="form-control" type="date" id="dateOfBirth" th:field="*{dateOfBirth}"
+								th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid' : ''" required>
+
+							<div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('dateOfBirth')}"
+								th:errors="*{dateOfBirth}">
+								DOB required
+							</div>
+
+						</div>
+
+
+						<!-- Retirement Date -->
+
+						<div class="col-lg-3">
+
+							<label class="form-label">
+								Retirement Date
+							</label>
+
+							<input class="form-control bg-light" type="date" id="retirementDate"
+								th:field="*{retirementDate}" readonly>
+
+						</div>
+
+
+						<!-- Joining Date -->
+
+						<div class="col-lg-6">
+
+							<label class="form-label">
+								Joining Date
+								<span class="text-danger">*</span>
+							</label>
+
+							<input class="form-control" type="date" th:field="*{joiningDate}"
+								th:classappend="${#fields.hasErrors('joiningDate')} ? 'is-invalid' : ''" required>
+
+							<div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('joiningDate')}"
+								th:errors="*{joiningDate}">
+								Joining date required
+							</div>
+
+						</div>
+
+						</div>
+
+					</div>
+
+
+
+
+				<!-- =========================================================
+				     FUTURE FIELDS
+				     ========================================================= -->
+
+				<div class="future-fields-note">
+
+					<i class="bi bi-eye-slash me-2"></i>
+
+					Alternate Mobile, Personal Email, Official Email,
+					Father's Name, Mother's Name, Spouse Name and Employment
+					Status are intentionally hidden from this step and reserved
+					for a future profile release.
+
+				</div>
+
+
+				<!-- =========================================================
+				     WIZARD ACTIONS
+				     ========================================================= -->
+
+				<div class="wizard-actions">
+
+					<a class="btn btn-outline-secondary" th:href="@{/employees}">
+
+						<i class="bi bi-x-lg me-1"></i>
+						Cancel
+
+					</a>
+
+
+					<div class="d-flex gap-2">
+
+						<button type="button" class="btn btn-outline-danger" data-clear-form="wizardForm">
+
+							<i class="bi bi-eraser me-1"></i>
+							Clear
+
+						</button>
+
+
+						<button type="submit" class="btn btn-primary" data-next-button>
+
+							Next
+							<i class="bi bi-arrow-right ms-1"></i>
+
+						</button>
+
+					</div>
+
+				</div>
+
+			</form>
+
+		</div>
+
+	</div>
+
+
+	<!-- =========================================================
+	     COMMON SCRIPTS
+	     ========================================================= -->
+
+	<div th:replace="~{fragments/footer :: scripts}"></div>
+
+	<script th:src="@{/js/employee-wizard.js?v=20260817-1}"></script>
+
+	<script th:src="@{/js/profile-photo.js?v=20260813-1}"></script>
+
+
+	<script>
+
+		document.addEventListener('DOMContentLoaded', () => {
+
+
+			/* =========================================================
+			   1. FOCUS FIRST ERROR FIELD
+			   ========================================================= */
+
+			const firstErrorField = document.querySelector('.is-invalid');
+
+			if (firstErrorField) {
+
+				firstErrorField.scrollIntoView({
+					behavior: 'smooth',
+					block: 'center'
+				});
+
+				firstErrorField.focus();
+			}
+
+
+			/* =========================================================
+			   2. RETIREMENT DATE CALCULATION
+			   
+			   Rule:
+			   
+			   Employee completes 60 years in the DOB month.
+			   Retirement date = LAST DAY of that month.
+			   
+			   Examples:
+			   
+			   15-Aug-1990 -> 31-Aug-2050
+			   01-Aug-1990 -> 31-Jul-2050
+			   31-Aug-1990 -> 31-Aug-2050
+			   10-Feb-1990 -> 28-Feb-2050
+			   29-Feb-1988 -> 29-Feb-2048
+			   ========================================================= */
+
+			const dob =
+				document.getElementById('dateOfBirth');
+
+			const retirement =
+				document.getElementById('retirementDate');
+
+
+			if (dob && retirement) {
+
+				const calculateRetirementDate = () => {
+					if (!dob.value) {
+						retirement.value = '';
+						return;
+					}
+
+					const [birthYear, birthMonth, birthDay] = dob.value.split('-').map(Number);
+					const retirementDate = birthDay === 1
+						? new Date(birthYear + 60, birthMonth - 1, 0)
+						: new Date(birthYear + 60, birthMonth, 0);
+
+					retirement.value =
+						`${retirementDate.getFullYear()}-${String(retirementDate.getMonth() + 1).padStart(2, '0')}-${String(retirementDate.getDate()).padStart(2, '0')}`;
+				};
+
+
+				/*
+				 * Recalculate whenever DOB changes.
+				 */
+				dob.addEventListener(
+					'change',
+					calculateRetirementDate
+				);
+
+
+				/*
+				 * Calculate immediately when page loads.
+				 * Important for edit/update screens.
+				 */
+				calculateRetirementDate();
+
+			}
+
+
+			/* =========================================================
+			   3. LIVE INPUT FORMATTING
+			   ========================================================= */
+
+			const fullNameInput =
+				document.getElementById('fullName');
+
+			const mobileNoInput =
+				document.getElementById('mobileNo');
+
+
+
+			/* ---------------------------------------------------------
+			   Full Name
+			   Letters, spaces and dots only.
+			   Maximum 30 characters.
+			   --------------------------------------------------------- */
+
+			if (fullNameInput) {
+
+				const normalizeFullName = () => {
+					fullNameInput.value = fullNameInput.value.replace(/\s+/g, ' ').slice(0, 30);
+				};
+
+				fullNameInput.addEventListener('input', normalizeFullName);
+				fullNameInput.addEventListener('blur', () => {
+					fullNameInput.value = fullNameInput.value.trim();
+				});
+				normalizeFullName();
+
+			}
+
+
+			/* ---------------------------------------------------------
+			   Mobile Number
+			   Numbers only.
+			   Maximum 10 digits.
+			   --------------------------------------------------------- */
+
+			if (mobileNoInput) {
+
+				const sanitizeMobile = () => {
+					mobileNoInput.value = mobileNoInput.value.replace(/\D/g, '').slice(0, 10);
+				};
+
+				mobileNoInput.addEventListener('beforeinput', (event) => {
+					if (event.inputType === 'insertText' || event.inputType === 'insertCompositionText') {
+						if (event.data && !/^\d+$/.test(event.data)) {
+							event.preventDefault();
+						}
+					}
+				});
+
+				mobileNoInput.addEventListener('input', sanitizeMobile);
+				mobileNoInput.addEventListener('paste', () => requestAnimationFrame(sanitizeMobile));
+				mobileNoInput.addEventListener('drop', () => requestAnimationFrame(sanitizeMobile));
+				sanitizeMobile();
+
+			}
+
+
+
+			const pwbd = document.getElementById('pwbd');
+			const pwbdDetails = document.querySelectorAll('.pwbd-detail');
+			const disabilityType = document.getElementById('disabilityType');
+			const disabilityPercentage = document.getElementById('disabilityPercentage');
+			const togglePwbd = () => {
+				const yes = pwbd && String(pwbd.value).toLowerCase() === 'true';
+				pwbdDetails.forEach(el => { el.hidden = !yes; el.style.display = yes ? '' : 'none'; });
+				if (disabilityType) disabilityType.required = yes;
+				if (disabilityPercentage) disabilityPercentage.required = yes;
+				if (!yes) {
+					if (disabilityType) { disabilityType.required = false; disabilityType.value = ''; }
+					if (disabilityPercentage) { disabilityPercentage.required = false; disabilityPercentage.value = ''; }
+					const udid = document.getElementById('udidNumber');
+					if (udid) udid.value = '';
+				}
+			};
+			if (pwbd) { pwbd.addEventListener('change', togglePwbd); togglePwbd(); }
+
+			/* =========================================================
+			   SAVE & CONTINUE VALIDATION FEEDBACK
+			   ========================================================= */
+			const personalForm = document.querySelector('form[data-wizard-form]');
+			if (personalForm) {
+				personalForm.addEventListener('submit', (event) => {
+					const fullName = document.getElementById('fullName');
+
+					if (fullName) {
+						fullName.value = fullName.value.trim();
+						fullName.setCustomValidity(
+							/^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(fullName.value)
+								? ''
+								: 'Full Name must contain alphabetic words separated by spaces only'
+						);
+					}
+
+
+					if (!personalForm.checkValidity()) {
+						event.preventDefault();
+						personalForm.classList.add('was-validated');
+					}
+				});
+			}
+
+		});
+
+	</script>
+
+</body>
+
+</html>

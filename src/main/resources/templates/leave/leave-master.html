@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/header :: head('Leave Master')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('leave-master')}"></div>
+    <main class="main-content"><div class="d-flex justify-content-between align-items-center mb-4"><h2 class="fw-bold mb-1">Leave Master — Creator</h2></div><nav class="mb-3"><a class="btn btn-outline-primary btn-sm" href="/leaves">Leave Management</a> <a class="btn btn-primary btn-sm" href="/leaves/master" sec:authorize="hasRole('OFFICE_ADMIN_CREATER')">Leave Master</a> <a class="btn btn-outline-primary btn-sm" href="/leaves/approvals" sec:authorize="hasRole('OFFICE_ADMIN_APPROVER')">Leave Approvals</a></nav><div class="alert alert-success" th:if="${success}" th:text="${success}"></div><div class="alert alert-danger" th:if="${error}" th:text="${error}"></div><section class="card p-3"><form action="/leaves/master" class="mb-4" method="get"><label class="form-label">Employee</label><div class="input-group"><select class="form-select" name="employeeId" required=""><option value="">Select employee</option><option th:each="e:${employees}" th:selected="${e.id == selected}" th:text="${e.employeeCode+' - '+e.fullName}" th:value="${e.id}"></option></select><button class="btn btn-primary">View Balances</button></div></form><div th:if="${selected != null}"><h5>Allocate Available Leave Days</h5><form action="/leaves/master" class="row g-3" method="post"><input name="employeeId" th:value="${selected}" type="hidden"/><div class="col-md-5"><label>Leave Type</label><select class="form-select" name="leaveTypeId" required=""><option th:each="t:${types}" th:text="${t.name}" th:value="${t.id}"></option></select></div><div class="col-md-4"><label>Available Days</label><input class="form-control" min="0" step="0.5" name="availableDays" required="" type="number"/></div><div class="col-md-3 d-flex align-items-end"><button class="btn btn-success w-100">Save Balance</button></div></form><table class="table mt-4"><thead><tr><th>Leave Type</th><th>Available Days</th></tr></thead><tbody><tr th:each="b:${balances}"><td th:text="${b.leaveType.name}"></td><td th:text="${b.availableDays}"></td></tr></tbody></table></div></section></main>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

@@ -1,12 +1,13 @@
 package com.gov.ems.controller.api;
 
 import com.gov.ems.common.enums.ApprovalStatus;
-import com.gov.ems.dto.admin.*;
+import com.gov.ems.dto.admin.ApprovalDecisionRequest;
+import com.gov.ems.dto.admin.DashboardStatsDto;
+import com.gov.ems.dto.admin.UserApprovalDto;
 import com.gov.ems.dto.common.ApiResponse;
 import com.gov.ems.security.UserPrincipal;
 import com.gov.ems.service.AdminService;
 import com.gov.ems.service.EmployeeProfileService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -72,17 +73,11 @@ public class AdminRestController {
         return ResponseEntity.ok(ApiResponse.success("User rejected successfully", result));
     }
 
-    @GetMapping("/departments")
-    public ResponseEntity<ApiResponse<List<DepartmentDto>>> getDepartments() {
-        List<DepartmentDto> departments = adminService.getAllDepartments();
-        return ResponseEntity.ok(ApiResponse.success("Departments retrieved", departments));
+    @PutMapping("/approvals/{id}/approve-without-otp")
+    public ResponseEntity<ApiResponse<UserApprovalDto>> approveWithoutOtp(
+            @PathVariable Long id, @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        UserApprovalDto result = adminService.approveWithoutOtp(id, userPrincipal.getEmail());
+        return ResponseEntity.ok(ApiResponse.success("User approved by Super Admin without signup OTP", result));
     }
 
-    @PostMapping("/departments")
-    public ResponseEntity<ApiResponse<DepartmentDto>> createDepartment(
-            @Valid @RequestBody DepartmentDto dto,
-            @AuthenticationPrincipal UserPrincipal userPrincipal) {
-        DepartmentDto created = adminService.createDepartment(dto, userPrincipal.getEmail());
-        return ResponseEntity.ok(ApiResponse.success("Department created successfully", created));
-    }
 }

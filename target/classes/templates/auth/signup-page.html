@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+
+	<title>Sign Up - Employee Profile Management</title>
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+	<link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+
+<body>
+
+	<div class="auth-container signup-container">
+
+		<div class="auth-card signup-card">
+
+			<!-- HEADER -->
+			<div class="auth-header">
+
+				<div class="auth-logo">
+					<i class="bi bi-person-plus-fill"></i>
+				</div>
+
+				<h2>Sign Up</h2>
+
+				<p>Register with OTP verification</p>
+
+			</div>
+
+
+			<!-- ALERTS -->
+			<div th:replace="~{fragments/alerts :: alerts}"></div>
+
+
+
+			<!-- ========================================================= -->
+			<!-- SIGNUP FORM                                                -->
+			<!-- SINGLE COLUMN - EXACT FIELD SEQUENCE                       -->
+			<!-- ========================================================= -->
+
+			<form th:if="${!otpSent}" th:action="@{/signup}" method="post" onsubmit="return validateSignup()"
+				novalidate>
+
+				<div class="signup-grid">
+
+
+					<!-- ================================================= -->
+					<!-- 1. FULL NAME                                      -->
+					<!-- ================================================= -->
+
+					<div class="signup-field">
+
+						<input class="form-control" name="fullName" type="text" maxlength="100" placeholder="Full Name"
+							aria-label="Full Name" required th:value="${signupRequest.fullName}">
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['fullName'] != null}"
+							th:text="${fieldErrors['fullName']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 2. MOBILE NUMBER                                  -->
+					<!-- ================================================= -->
+
+					<div class="signup-field">
+
+						<input class="form-control" name="mobileNo" inputmode="numeric" maxlength="10"
+							placeholder="Mobile Number" aria-label="Mobile Number" required
+							th:value="${signupRequest.mobileNo}">
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['mobileNo'] != null}"
+							th:text="${fieldErrors['mobileNo']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 3. EMAIL ID                                       -->
+					<!-- ================================================= -->
+
+					<div class="signup-field">
+
+						<input type="email" class="form-control" name="email" placeholder="Email Id"
+							aria-label="Email Id" required th:value="${signupRequest.email}">
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['email'] != null}"
+							th:text="${fieldErrors['email']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 4. ACCOUNT TYPE                                    -->
+					<!-- ================================================= -->
+
+					<div class="signup-field">
+
+						<select class="form-select" name="requestedRole" id="requestedRole"
+							th:data-selected="${signupRequest.requestedRole}" required aria-label="Account Type">
+						</select>
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['requestedRole'] != null}"
+							th:text="${fieldErrors['requestedRole']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 5. DEPARTMENT DESIGNATION                         -->
+					<!-- ================================================= -->
+
+					<div class="signup-field" id="departmentDesignationField" style="display:none;">
+
+						<select class="form-select" name="departmentDesignation" id="departmentDesignation"
+							th:data-selected="${signupRequest.departmentDesignation}"
+							aria-label="Department Designation">
+						</select>
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['departmentDesignation'] != null}"
+							th:text="${fieldErrors['departmentDesignation']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 6. OFFICE TYPE                                     -->
+					<!-- ================================================= -->
+
+					<div class="signup-field" id="officeTypeField">
+
+						<select class="form-select" name="officeType" id="officeType"
+							th:data-selected="${signupRequest.officeType}" aria-label="Office Type">
+						</select>
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['officeType'] != null}"
+							th:text="${fieldErrors['officeType']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 7. OFFICE                                          -->
+					<!-- ================================================= -->
+
+					<div class="signup-field" id="officeField">
+
+						<select class="form-select" name="officeName" id="officeName"
+							th:data-selected="${signupRequest.officeName}" aria-label="Office">
+						</select>
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['officeName'] != null}"
+							th:text="${fieldErrors['officeName']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 8. PASSWORD                                       -->
+					<!-- ================================================= -->
+
+					<div class="signup-field">
+
+						<input type="password" class="form-control" name="password" id="password" placeholder="Password"
+							aria-label="Password" required>
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['password'] != null}"
+							th:text="${fieldErrors['password']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 9. CONFIRM PASSWORD                               -->
+					<!-- ================================================= -->
+
+					<div class="signup-field">
+
+						<input type="password" class="form-control" name="confirmPassword" id="confirmPassword"
+							placeholder="Confirm Password" aria-label="Confirm Password" required>
+
+						<div id="passwordError" class="invalid-feedback">
+							Password and Confirm Password must match.
+						</div>
+
+						<div class="invalid-feedback d-block"
+							th:if="${fieldErrors != null and fieldErrors['confirmPassword'] != null}"
+							th:text="${fieldErrors['confirmPassword']}">
+						</div>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 10. SEND OTP THROUGH                              -->
+					<!-- ================================================= -->
+
+					<div class="signup-field">
+
+						<select class="form-select" name="otpChannel" id="otpChannel"
+							th:data-selected="${signupRequest.otpChannel}" required
+							aria-label="Send Signup OTP Through">
+						</select>
+
+					</div>
+
+
+					<!-- ================================================= -->
+					<!-- 11. SEND SIGNUP OTP BUTTON                        -->
+					<!-- ================================================= -->
+
+					<div class="signup-field signup-submit-field">
+
+						<button type="submit" class="btn auth-btn w-100">
+
+							<i class="bi bi-send me-1"></i>
+							Send Signup OTP
+
+						</button>
+
+					</div>
+
+				</div>
+
+			</form>
+
+
+			<!-- ========================================================= -->
+			<!-- OTP VERIFICATION FORM                                    -->
+			<!-- ========================================================= -->
+
+			<form th:if="${otpSent}" th:action="@{/signup/verify-otp}" method="post">
+
+				<div class="alert alert-info">
+					Signup OTP has been sent to your selected contact channel.
+				</div>
+
+				<div class="mb-3">
+
+					<input type="text" name="otp" class="form-control" inputmode="numeric" pattern="[0-9]{6}"
+						maxlength="6" placeholder="Enter Signup OTP" aria-label="Signup OTP" required>
+
+				</div>
+
+
+				<button type="submit" class="btn auth-btn mt-2 w-100">
+
+					Verify Signup OTP
+
+				</button>
+
+
+				<button type="submit" formaction="/signup/resend-otp" class="btn btn-outline-secondary mt-2 w-100">
+
+					Send OTP Again
+
+				</button>
+
+
+				<a th:href="@{/signup?startAgain=true}" class="btn btn-link w-100 mt-2">
+
+					Start again
+
+				</a>
+
+			</form>
+
+
+			<!-- FOOTER -->
+			<div class="auth-footer-links">
+
+				Already registered?
+
+				<a th:href="@{/signin}" href="/signin">
+
+					Sign In
+
+				</a>
+
+			</div>
+
+		</div>
+
+	</div>
+
+
+	<!-- =============================================================== -->
+	<!-- JAVASCRIPT                                                      -->
+	<!-- =============================================================== -->
+
+	<script>
+
+		const API = '/api/public/signup-masters';
+
+		const officeType = document.getElementById('officeType');
+
+		const officeSelect = document.getElementById('officeName');
+
+		const roleSelect = document.getElementById('requestedRole');
+
+		const otp = document.getElementById('otpChannel');
+
+
+		const selectedOfficeType =
+			officeType.dataset.selected || '';
+
+		const selectedOffice =
+			officeSelect.dataset.selected || '';
+
+		const selectedRole =
+			roleSelect.dataset.selected || 'OFFICE_ADMIN_CREATER';
+
+		const selectedOtp =
+			otp.dataset.selected || 'SMS';
+
+
+		/* ============================================================= */
+		/* GENERIC SELECT FILLER                                         */
+		/* ============================================================= */
+
+		function fillSelect(
+			select,
+			items,
+			valueKey,
+			textKey,
+			selected,
+			placeholderText
+		) {
+
+			select.replaceChildren();
+
+			const placeholder =
+				document.createElement('option');
+
+			placeholder.value = '';
+
+			placeholder.textContent =
+				placeholderText;
+
+			select.appendChild(placeholder);
+
+
+			items.forEach(item => {
+
+				const option =
+					document.createElement('option');
+
+				option.value =
+					item[valueKey];
+
+				option.textContent =
+					item[textKey];
+
+
+				if (item.code) {
+
+					option.dataset.code =
+						item.code;
+
+				}
+
+
+				if (
+					String(option.value) ===
+					String(selected || '')
+				) {
+
+					option.selected = true;
+
+				}
+
+
+				select.appendChild(option);
+
+			});
+
+		}
+
+
+		/* ============================================================= */
+		/* FILL OFFICES                                                  */
+		/* ============================================================= */
+
+		function fillOffices(items, selected) {
+
+			fillSelect(
+				officeSelect,
+				items,
+				'officeName',
+				'officeName',
+				selected,
+				'Office'
+			);
+
+		}
+
+
+		/* ============================================================= */
+		/* LOAD SIGNUP MASTER DATA                                      */
+		/* ============================================================= */
+
+		async function loadSignupMasters() {
+
+			try {
+
+				const response =
+					await fetch(
+						API,
+						{
+							headers: {
+								'Accept':
+									'application/json'
+							}
+						}
+					);
+
+
+				if (!response.ok) {
+
+					throw new Error(
+						'Unable to load signup master data (' +
+						response.status +
+						')'
+					);
+
+				}
+
+
+				const data =
+					await response.json();
+
+
+				/* OFFICE TYPES */
+
+				fillSelect(
+					officeType,
+					data.officeTypes || [],
+					'code',
+					'name',
+					selectedOfficeType,
+					'Office Type'
+				);
+
+
+				/* OFFICES */
+
+				fillOffices(
+					data.offices || [],
+					selectedOffice
+				);
+
+
+				/* ACCOUNT TYPES */
+
+				const accountTypes =
+					(data.accountTypes || [])
+						.filter(item =>
+							item.roleCode ===
+							'OFFICE_ADMIN_CREATER'
+							||
+							item.roleCode ===
+							'OFFICE_ADMIN_APPROVER'
+							||
+							item.roleCode ===
+							'DEPARTMENT_ADMIN'
+						);
+
+
+				fillSelect(
+					roleSelect,
+					accountTypes,
+					'roleCode',
+					'name',
+					selectedRole,
+					'Account Type'
+				);
+
+
+				/* DEPARTMENT DESIGNATIONS */
+
+				fillSelect(
+					document.getElementById(
+						'departmentDesignation'
+					),
+					data.designations || [],
+					'name',
+					'name',
+					document.getElementById(
+						'departmentDesignation'
+					).dataset.selected || '',
+					'Department Designation'
+				);
+
+
+				/* UPDATE FIELD VISIBILITY */
+
+				updateRoleFields();
+
+
+				/* OTP CHANNEL */
+
+				fillSelect(
+					otp,
+					data.otpChannels || [],
+					'code',
+					'name',
+					selectedOtp,
+					'Send Signup OTP Through'
+				);
+
+
+			} catch (error) {
+
+				console.error(error);
+
+
+				[
+					roleSelect,
+					officeType,
+					officeSelect,
+					otp
+				].forEach(select => {
+
+					select.replaceChildren();
+
+
+					const option =
+						document.createElement('option');
+
+
+					option.value = '';
+
+
+					option.textContent =
+						'Unable to load data';
+
+
+					select.appendChild(option);
+
+				});
+
+			}
+
+		}
+
+
+		/* ============================================================= */
+		/* LOAD OFFICES BASED ON OFFICE TYPE                             */
+		/* ============================================================= */
+
+		function loadOffices() {
+
+			const type =
+				officeType.value;
+
+
+			if (!type) {
+
+				fillOffices([], '');
+
+				return;
+
+			}
+
+
+			fetch(
+				API +
+				'?officeType=' +
+				encodeURIComponent(type),
+				{
+					headers: {
+						'Accept':
+							'application/json'
+					}
+				}
+			)
+
+				.then(response => {
+
+					if (!response.ok) {
+
+						throw new Error(
+							'Unable to load offices'
+						);
+
+					}
+
+					return response.json();
+
+				})
+
+				.then(data => {
+
+					fillOffices(
+						data.offices || [],
+						officeSelect.dataset.selected || ''
+					);
+
+				})
+
+				.catch(error => {
+
+					console.error(error);
+
+				});
+
+		}
+
+
+		/* ============================================================= */
+		/* SIGNUP VALIDATION                                             */
+		/* ============================================================= */
+
+		function validateSignup() {
+
+			const password =
+				document.getElementById(
+					'password'
+				).value;
+
+
+			const confirm =
+				document.getElementById(
+					'confirmPassword'
+				).value;
+
+
+			const error =
+				document.getElementById(
+					'passwordError'
+				);
+
+
+			if (password !== confirm) {
+
+				error.style.display =
+					'block';
+
+				return false;
+
+			}
+
+
+			error.style.display =
+				'none';
+
+
+			return true;
+
+		}
+
+
+		/* ============================================================= */
+		/* ROLE-BASED FIELD SEQUENCE / VISIBILITY                        */
+		/* ============================================================= */
+
+		function updateRoleFields() {
+
+			const isDeptAdmin =
+				roleSelect.value ===
+				'DEPARTMENT_ADMIN';
+
+
+			const officeTypeField =
+				document.getElementById(
+					'officeTypeField'
+				);
+
+
+			const officeField =
+				document.getElementById(
+					'officeField'
+				);
+
+
+			const designationField =
+				document.getElementById(
+					'departmentDesignationField'
+				);
+
+
+			const designation =
+				document.getElementById(
+					'departmentDesignation'
+				);
+
+
+			const selectedCode =
+				designation
+					.options[
+					designation.selectedIndex
+				]
+					?.dataset
+					?.code || '';
+
+
+			const officeBound =
+				isDeptAdmin &&
+				[
+					'DEPUTY_COMMISSIONER_OF_TAXES',
+					'ASSISTANT_COMMISSIONER_OF_TAXES'
+				].includes(selectedCode);
+
+
+			/*
+			 * IMPORTANT:
+			 *
+			 * The HTML order is:
+			 *
+			 * Account Type
+			 * Department Designation
+			 * Office Type
+			 * Office
+			 *
+			 * Therefore when these fields are displayed,
+			 * they automatically appear in this exact sequence.
+			 */
+
+
+			officeTypeField.style.display =
+				(!isDeptAdmin || officeBound)
+					? ''
+					: 'none';
+
+
+			officeField.style.display =
+				(!isDeptAdmin || officeBound)
+					? ''
+					: 'none';
+
+
+			designationField.style.display =
+				isDeptAdmin
+					? ''
+					: 'none';
+
+
+			officeType.required =
+				!isDeptAdmin ||
+				officeBound;
+
+
+			officeSelect.required =
+				!isDeptAdmin ||
+				officeBound;
+
+
+			designation.required =
+				isDeptAdmin;
+
+
+			officeType.disabled =
+				isDeptAdmin &&
+				!officeBound;
+
+
+			officeSelect.disabled =
+				isDeptAdmin &&
+				!officeBound;
+
+
+			if (
+				isDeptAdmin &&
+				!officeBound
+			) {
+
+				officeType.value = '';
+
+				officeSelect.value = '';
+
+			}
+
+		}
+
+
+		/* ============================================================= */
+		/* EVENT LISTENERS                                               */
+		/* ============================================================= */
+
+		roleSelect.addEventListener(
+			'change',
+			updateRoleFields
+		);
+
+
+		document
+			.getElementById(
+				'departmentDesignation'
+			)
+			.addEventListener(
+				'change',
+				updateRoleFields
+			);
+
+
+		officeType.addEventListener(
+			'change',
+			() => {
+
+				officeSelect.dataset.selected =
+					'';
+
+				loadOffices();
+
+			}
+		);
+
+
+		/* ============================================================= */
+		/* INITIAL LOAD                                                   */
+		/* ============================================================= */
+
+		loadSignupMasters();
+
+	</script>
+
+</body>
+
+</html>

@@ -1,0 +1,214 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Employee Profile - Review &amp; Finish</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/employee-wizard.css}">
+<style>.review-card{height:auto}.review-card .small.text-muted{margin-bottom:3px}.review-card td{max-width:360px}.review-card th{white-space:nowrap}.review-card h5{font-size:1rem}</style>
+</head><body><div class="wizard"><div th:replace="~{fragments/profile-header :: profileHeader}"></div>
+<div class="cardx wizard-card"><div class="step-heading"><div><span class="step-kicker">Step 13 of 13</span>
+<h4>Review &amp; Finish</h4><p>Verify all saved profile details before finishing.</p></div></div>
+<div class="review-hero"><div><span class="small text-uppercase">Employee</span>
+<h5 th:text="${employee.fullName}">Employee Name</h5>
+<span th:text="${employee.employeeCode}">Employee Code</span></div>
+<img class="review-photo js-profile-photo-preview" th:src="${hasProfilePhoto} ? @{/employees/{id}/profile/photo(id=${employeeId})} : @{/images/default-avatar.svg}" alt="Employee photo"></div>
+<div class="alert alert-info">Every saved section appears below. Empty items show “Not recorded.” Identity values remain masked for protection. Use <strong>Edit section</strong> to correct a value.</div>
+<section class="review-card mb-3" id="review-personal">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Personal Information</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/personal'(editMode=true)}">Edit section</a></div>
+<div class="row g-3">
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Employee Code</div><div class="fw-semibold text-break" th:text="${employee.employeeCode ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Full Name</div><div class="fw-semibold text-break" th:text="${employee.fullName ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Date of Birth</div><div class="fw-semibold text-break" th:text="${employee.dateOfBirth ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Gender</div><div class="fw-semibold text-break" th:text="${employee.gender ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Marital Status</div><div class="fw-semibold text-break" th:text="${employee.maritalStatus ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Employee Type</div><div class="fw-semibold text-break" th:text="${employee.employeeType ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Mobile</div><div class="fw-semibold text-break" th:text="${employee.mobileNo ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Alternate Mobile</div><div class="fw-semibold text-break" th:text="${employee.alternateMobileNo ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Email</div><div class="fw-semibold text-break" th:text="${employee.email ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Personal Email</div><div class="fw-semibold text-break" th:text="${employee.personalEmail ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Official Email</div><div class="fw-semibold text-break" th:text="${employee.officialEmail ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Caste</div><div class="fw-semibold text-break" th:text="${employee.casteName ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">PwBD</div><div class="fw-semibold text-break" th:text="${employee.pwbd ? 'Yes' : 'No'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Disability Type</div><div class="fw-semibold text-break" th:text="${employee.disabilityType ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Disability %</div><div class="fw-semibold text-break" th:text="${employee.disabilityPercentage ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">UDID No.</div><div class="fw-semibold text-break" th:text="${employee.udidNumber ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Joining Date</div><div class="fw-semibold text-break" th:text="${employee.joiningDate ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Employment Status</div><div class="fw-semibold text-break" th:text="${employee.employmentStatus ?: 'Not recorded'}">—</div></div>
+</div>
+</section>
+<section class="review-card mb-3" id="review-address-emergency">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Address &amp; Emergency Contact</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/address-emergency'(editMode=true)}">Edit section</a></div>
+<div class="row g-3">
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Residential Address</div><div class="fw-semibold text-break" th:text="${employee.address ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Residential District</div><div class="fw-semibold text-break" th:text="${employee.district ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Residential State</div><div class="fw-semibold text-break" th:text="${employee.state ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Residential PIN</div><div class="fw-semibold text-break" th:text="${employee.pinCode ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Additional Address Type</div><div class="fw-semibold text-break" th:text="${employee.additionalAddressType ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Permanent / Temporary Address</div><div class="fw-semibold text-break" th:text="${employee.additionalAddress ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Additional District</div><div class="fw-semibold text-break" th:text="${employee.additionalDistrict ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Additional State</div><div class="fw-semibold text-break" th:text="${employee.additionalState ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Additional PIN</div><div class="fw-semibold text-break" th:text="${employee.additionalPinCode ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Emergency Contact</div><div class="fw-semibold text-break" th:text="${employee.emergencyContact ?: 'Not recorded'}">—</div></div>
+</div>
+</section>
+<section class="review-card mb-3" id="review-identity">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Government Identity</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/identity'(editMode=true)}">Edit section</a></div>
+<div class="row g-3">
+<div class="col-md-4 col-sm-6"><div class="small text-muted">PAN</div><div class="fw-semibold text-break" th:text="${employee.panNumberMasked ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">GPF No.</div><div class="fw-semibold text-break" th:text="${employee.gpfNumberMasked ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">PRAN</div><div class="fw-semibold text-break" th:text="${employee.pranNumberMasked ?: 'Not recorded'}">—</div></div>
+</div>
+</section>
+<section class="review-card mb-3" id="review-posting">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Present Posting</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/posting'(editMode=true)}">Edit section</a></div>
+<div class="row g-3">
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Account Type</div><div class="fw-semibold text-break" th:text="${employee.accountType ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Office Type</div><div class="fw-semibold text-break" th:text="${employee.officeType ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Office</div><div class="fw-semibold text-break" th:text="${employee.officeName ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Current Office</div><div class="fw-semibold text-break" th:text="${employee.currentOfficeName ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Current Designation</div><div class="fw-semibold text-break" th:text="${employee.currentDesignationName ?: employee.designation ?: 'Not recorded'}">—</div></div>
+
+</div>
+</section>
+<section class="review-card mb-3" id="review-service-history">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Posting / Transfer History</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/service-history'(editMode=true)}">Edit section</a></div>
+<div class="table-responsive"><table class="table table-sm table-striped align-middle"><thead><tr><th>From</th><th>To</th><th>Account</th><th>Office Type</th><th>Office</th><th>Designation</th><th>Order No.</th><th>Order Date</th><th>Remarks</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(serviceHistory)}"><td colspan="9" class="text-muted">No records saved.</td></tr>
+<tr th:each="x : ${serviceHistory}">
+<td class="text-break" th:text="${x.fromDate ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.toDate ?: 'Present'}">—</td>
+<td class="text-break" th:text="${x.accountType ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.officeTypeName ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.officeName ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.designationName ?: 'Not recorded'}">—</td>
+
+<td class="text-break" th:text="${x.orderNumber ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.orderDate ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.remarks ?: 'Not recorded'}">—</td>
+</tr></tbody></table></div>
+<div class="mt-2" th:each="h : ${serviceHistory}">
+  <div th:each="doc : ${h.documents}"><span class="small text-muted" th:text="${doc.documentType + ': '}"></span>
+  <a th:href="@{'/employees/'+${employeeId}+'/profile/service-history/'+${h.id}+'/documents/'+${doc.documentType}}" th:text="${doc.fileName}"></a></div>
+  <div th:if="${#lists.isEmpty(h.documents) and h.orderCopyFileName != null}">
+  <span class="small text-muted">Order copy: </span><a target="_blank" rel="noopener" th:href="@{'/employees/'+${employeeId}+'/profile/service-history/'+${h.id}+'/order-copy'}" th:text="${h.orderCopyFileName}">View order copy</a></div>
+</div>
+</section>
+<section class="review-card mb-3" id="review-salary">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Salary History</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/salary'(editMode=true)}">Edit section</a></div>
+<div class="table-responsive"><table class="table table-sm table-striped align-middle"><thead><tr><th>From</th><th>To</th><th>Basic Pay</th><th>Grade Pay</th><th>Pay Scale</th><th>Pay Level</th><th>Remarks</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(salaryHistory)}"><td colspan="7" class="text-muted">No records saved.</td></tr>
+<tr th:each="x : ${salaryHistory}">
+<td class="text-break" th:text="${x.effectiveFrom ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.effectiveTo ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.basicPay ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.gradePay ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.payScale ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.payLevel ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.remarks ?: 'Not recorded'}">—</td>
+</tr></tbody></table></div>
+</section>
+<section class="review-card mb-3" id="review-qualifications">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Qualifications</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/qualifications'(editMode=true)}">Edit section</a></div>
+<div class="table-responsive"><table class="table table-sm table-striped align-middle"><thead><tr><th>Name</th><th>Type</th><th>Specialization</th><th>Board / University</th><th>Passing Year</th><th>Start</th><th>End</th><th>Percentage</th><th>Grade</th><th>Roll Number</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(qualifications)}"><td colspan="9" class="text-muted">No records saved.</td></tr>
+<tr th:each="x : ${qualifications}">
+<td class="text-break" th:text="${x.qualificationName ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.qualificationType ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.specialization ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.boardUniversity ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.passingYear ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.startDate ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.endDate ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.percentage ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.grade ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.rollNumber ?: 'Not recorded'}">—</td>
+</tr></tbody></table></div>
+</section>
+<section class="review-card mb-3" id="review-training-skills">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Training &amp; Skills</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/training-skills'(editMode=true)}">Edit section</a></div>
+<h6 class="fw-semibold">Training Records</h6>
+<div class="table-responsive"><table class="table table-sm table-striped align-middle"><thead><tr><th>Name</th><th>Type</th><th>Institute / Provider</th><th>From</th><th>To</th><th>Certificate No.</th><th>Remarks</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(trainings)}"><td colspan="7" class="text-muted">No records saved.</td></tr>
+<tr th:each="x : ${trainings}">
+<td class="text-break" th:text="${x.trainingName ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.trainingType ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.trainingInstitute ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.fromDate ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.toDate ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.certificateNumber ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.remarks ?: 'Not recorded'}">—</td>
+</tr></tbody></table></div>
+<h6 class="fw-semibold mt-4">Skills</h6>
+<div class="table-responsive"><table class="table table-sm table-striped align-middle"><thead><tr><th>Skill</th><th>Code</th><th>Level</th><th>Other Skill</th><th>Experience (years)</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(skills)}"><td colspan="5" class="text-muted">No records saved.</td></tr>
+<tr th:each="x : ${skills}">
+<td class="text-break" th:text="${x.skillName ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.skillCode ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.skillLevel ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.otherSkill ?: 'Not recorded'}">—</td>
+<td class="text-break" th:text="${x.yearsOfExperience ?: 'Not recorded'}">—</td>
+</tr></tbody></table></div>
+</section>
+<section class="review-card mb-3" id="review-bank-details">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Bank Details</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/bank-details'(editMode=true)}">Edit section</a></div>
+<div th:if="${bankDetails == null}" class="text-muted">Not recorded</div>
+<div th:if="${bankDetails != null}">
+<div class="row g-3">
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Account Number</div><div class="fw-semibold text-break" th:text="${bankDetails.accountNumber ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">IFSC Code</div><div class="fw-semibold text-break" th:text="${bankDetails.ifscCode ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Branch Name</div><div class="fw-semibold text-break" th:text="${bankDetails.branchName ?: 'Not recorded'}">—</div></div>
+</div>
+</div>
+</section>
+<section class="review-card mb-3" id="review-family-details">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Family Details</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/family-details'(editMode=true)}">Edit section</a></div>
+<div class="row g-3">
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Father Name</div><div class="fw-semibold text-break" th:text="${familyDetails.fatherName ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Father DOB</div><div class="fw-semibold text-break" th:text="${familyDetails.fatherDob ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Mother Name</div><div class="fw-semibold text-break" th:text="${familyDetails.motherName ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Mother DOB</div><div class="fw-semibold text-break" th:text="${familyDetails.motherDob ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Spouse Name</div><div class="fw-semibold text-break" th:text="${familyDetails.spouseName ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Spouse DOB</div><div class="fw-semibold text-break" th:text="${familyDetails.spouseDob ?: 'Not recorded'}">—</div></div>
+</div>
+<div class="row g-4 mt-3"><div class="col-md-6"><h6 class="fw-semibold">Sons</h6>
+<div class="text-muted" th:if="${#lists.isEmpty(familyDetails.sons)}">Not recorded</div>
+<div class="border rounded p-2 mb-2" th:each="child : ${familyDetails.sons}">
+<span class="fw-semibold" th:text="${child.name}">Name</span> · DOB:
+<span th:text="${child.dateOfBirth ?: 'Not recorded'}">Date</span></div></div>
+<div class="col-md-6"><h6 class="fw-semibold">Daughters</h6>
+<div class="text-muted" th:if="${#lists.isEmpty(familyDetails.daughters)}">Not recorded</div>
+<div class="border rounded p-2 mb-2" th:each="child : ${familyDetails.daughters}">
+<span class="fw-semibold" th:text="${child.name}">Name</span> · DOB:
+<span th:text="${child.dateOfBirth ?: 'Not recorded'}">Date</span></div></div></div>
+</section>
+<section class="review-card mb-3" id="review-documents">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Documents &amp; Attachments</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/documents'(editMode=true)}">Edit section</a></div>
+<div class="table-responsive"><table class="table table-striped table-sm align-middle"><thead><tr><th>Document Type</th><th>Name</th><th>Number</th><th>Date</th><th>File</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(documents)}"><td colspan="5" class="text-muted">No documents saved.</td></tr>
+<tr th:each="d : ${documents}"><td th:text="${d.documentType}">Type</td><td th:text="${d.documentName ?: 'Not recorded'}">Name</td><td th:text="${d.documentNumber ?: 'Not recorded'}">Number</td><td th:text="${d.documentDate ?: 'Not recorded'}">Date</td>
+<td><a target="_blank" rel="noopener" th:href="@{'/employees/'+${employeeId}+'/profile/documents/'+${d.id}+'/file'}" th:text="${d.fileName ?: 'View file'}">File</a></td></tr>
+</tbody></table></div>
+</section>
+<section class="review-card mb-3" id="review-retirement">
+ <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3"><h5 class="fw-bold text-primary mb-0">Retirement</h5>
+ <a class="btn btn-sm btn-outline-primary" th:href="@{'/employees/'+${employeeId}+'/profile/retirement'(editMode=true)}">Edit section</a></div>
+<div class="row g-3">
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Retirement Date</div><div class="fw-semibold text-break" th:text="${employee.retirementDate ?: 'Not recorded'}">—</div></div>
+<div class="col-md-4 col-sm-6"><div class="small text-muted">Retiring within 30 Days</div><div class="fw-semibold text-break" th:text="${employee.retirementWithin30Days ? 'Yes' : 'No'}">—</div></div>
+</div>
+</section>
+<div class="wizard-actions"><a class="btn btn-outline-secondary" th:href="@{'/employees/'+${employeeId}+'/profile/retirement'}">Previous</a>
+<div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-secondary" onclick="window.location.reload()">Refresh</button>
+<a class="btn btn-success" th:href="@{'/employees/'+${employeeId}}">Finish &amp; View Profile</a></div></div>
+</div></div><div th:replace="~{fragments/footer :: scripts}"></div>
+<script th:src="@{/js/profile-photo.js?v=20260813-1}"></script></body></html>

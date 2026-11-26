@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Master Data Management')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="app-wrapper">
+  <div th:replace="~{fragments/sidebar :: sidebar('masters')}"></div>
+  <main class="main-content">
+    <div th:replace="~{fragments/alerts :: alerts}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div><h3 class="fw-bold mb-1">Master Data Management</h3><p class="text-muted small mb-0">Create, update and delete all application master data.</p></div>
+    </div>
+
+    <div class="card-custom p-3 mb-4">
+      <div class="d-flex flex-wrap gap-2">
+        <a th:each="entry : ${masters}" class="btn" th:classappend="${type == entry.key ? 'btn-primary' : 'btn-outline-primary'}" th:href="@{/admin/masters(type=${entry.key})}" th:text="${entry.value}">Master</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <div class="card-custom p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0" th:text="${masterTitle}">Offices</h5><span class="badge bg-primary" th:text="${#lists.size(records)} + ' records'">0 records</span></div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead><tr><th>ID</th><th>Code</th><th>Name</th><th>Details</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+              <tbody>
+              <tr th:each="r : ${records}">
+                <td th:text="${r.id}">1</td>
+                <td th:text="${type == 'office' ? r.officeCode : type == 'officeType' ? r.code : type == 'location' ? r.locationCode : r.code}">CODE</td>
+                <td th:text="${type == 'office' ? r.officeName : type == 'officeType' ? r.name : type == 'location' ? r.locationName : r.name}">Name</td>
+                <td th:text="${type == 'office' ? r.officeType.name : type == 'location' ? r.locationType : type == 'officeType' ? r.code : ''}">Details</td>
+                <td><span class="badge bg-success" th:if="${r.active}" >ACTIVE</span><span class="badge bg-secondary" th:unless="${r.active}">INACTIVE</span></td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/masters(type=${type},editId=${r.id})}"><i class="bi bi-pencil me-1"></i>Edit</a>
+                  <form class="d-inline" method="post" th:action="@{'/admin/masters/'+${type}+'/delete/'+${r.id}}" onsubmit="return confirm('Delete this master? It will be marked inactive so existing employee records remain safe.')">
+                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(records)}"><td colspan="6" class="text-center text-muted py-4">No records found.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-4">
+        <div class="card-custom p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0" th:text="${editRecord != null ? 'Update ' + masterTitle : 'Create ' + masterTitle}">Create Master</h5><a th:if="${editRecord != null}" class="btn btn-sm btn-outline-secondary" th:href="@{/admin/masters(type=${type})}">New</a></div>
+          <form method="post" th:action="@{'/admin/masters/'+${type}+'/save'}">
+            <input type="hidden" name="id" th:if="${editRecord != null}" th:value="${editRecord.id}">
+
+            <div th:if="${type == 'officeType'}">
+              <label class="form-label">Office Type Code *</label><input class="form-control mb-3" name="code" required th:value="${editRecord != null ? editRecord.code : ''}">
+              <label class="form-label">Office Type Name *</label><input class="form-control mb-3" name="name" required th:value="${editRecord != null ? editRecord.name : ''}">
+              <label class="form-label">Display Order</label><input type="number" class="form-control mb-3" name="displayOrder" th:value="${editRecord != null ? editRecord.displayOrder : 0}">
+            </div>
+
+            <div th:if="${type == 'designation' or type == 'caste' or type == 'skill'}">
+              <label class="form-label">Code *</label><input class="form-control mb-3" name="code" required th:value="${editRecord != null ? editRecord.code : ''}">
+              <label class="form-label">Name *</label><input class="form-control mb-3" name="name" required th:value="${editRecord != null ? editRecord.name : ''}">
+              <label class="form-label">Description</label><textarea class="form-control mb-3" name="description" th:text="${editRecord != null ? editRecord.description : ''}"></textarea>
+              <label class="form-label">Display Order</label><input type="number" class="form-control mb-3" name="displayOrder" th:value="${editRecord != null ? editRecord.displayOrder : 0}">
+            </div>
+
+            <div th:if="${type == 'office'}">
+              <label class="form-label">Office Code *</label><input class="form-control mb-3" name="code" required th:value="${editRecord != null ? editRecord.officeCode : ''}">
+              <label class="form-label">Office Name *</label><input class="form-control mb-3" name="name" required th:value="${editRecord != null ? editRecord.officeName : ''}">
+              <label class="form-label">Office Type *</label><select class="form-select mb-3" name="officeTypeId" required>
+                <option value="">-- Select Office Type --</option>
+                <option th:each="ot : ${officeTypes}" th:value="${ot.id}" th:selected="${editRecord != null and editRecord.officeType != null and editRecord.officeType.id == ot.id}" th:text="${ot.name}"></option>
+              </select>
+              <label class="form-label">Display Order</label><input type="number" class="form-control mb-3" name="displayOrder" th:value="${editRecord != null ? editRecord.displayOrder : 0}">
+            </div>
+
+            <div th:if="${type == 'location'}">
+              <label class="form-label">Location Code *</label><input class="form-control mb-3" name="code" required th:value="${editRecord != null ? editRecord.locationCode : ''}">
+              <label class="form-label">Location Name *</label><input class="form-control mb-3" name="name" required th:value="${editRecord != null ? editRecord.locationName : ''}">
+              <label class="form-label">Location Type</label><input class="form-control mb-3" name="locationType" th:value="${editRecord != null ? editRecord.locationType : ''}">
+              <label class="form-label">Parent Location</label><select class="form-select mb-3" name="parentId"><option value="">-- None --</option><option th:each="l : ${records}" th:if="${editRecord == null or l.id != editRecord.id}" th:value="${l.id}" th:selected="${editRecord != null and editRecord.parentLocation != null and editRecord.parentLocation.id == l.id}" th:text="${l.locationName}"></option></select>
+            </div>
+
+            <div th:if="${type == 'state' or type == 'district'}">
+              <label class="form-label">Code *</label><input class="form-control mb-3" name="code" required th:value="${editRecord != null ? editRecord.code : ''}">
+              <label class="form-label">Name *</label><input class="form-control mb-3" name="name" required th:value="${editRecord != null ? editRecord.name : ''}">
+            </div>
+
+            <div class="alert alert-success py-2 small mb-3"><i class="bi bi-check-circle me-1"></i>Every newly created or updated master record is saved as <strong>Active</strong>.</div>
+            <button class="btn btn-primary w-100"><i class="bi bi-save me-1"></i><span th:text="${editRecord != null ? 'Update' : 'Create'}">Create</span></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div><div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>

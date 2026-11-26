@@ -1,0 +1,1 @@
+package com.gov.ems.repository; import com.gov.ems.entity.EmployeeSalary; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface EmployeeSalaryRepository extends JpaRepository<EmployeeSalary,Long>{ List<EmployeeSalary> findByEmployeeIdOrderByEffectiveFromDesc(Long employeeId); }

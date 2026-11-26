@@ -12,5 +12,5 @@ import java.util.Optional;
 public interface UserApprovalRepository extends JpaRepository<UserApproval, Long> {
     Optional<UserApproval> findByUserId(Long userId);
     List<UserApproval> findByStatus(ApprovalStatus status);
-    List<UserApproval> findAllByOrderByCreatedAtDesc();
+    List<UserApproval> findByStatusNotOrderBySubmittedAtDesc(ApprovalStatus status);
 }

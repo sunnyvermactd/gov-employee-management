@@ -1,0 +1,1 @@
+package com.gov.ems.dto.employee; import lombok.*; import java.time.*; @Data @Builder @NoArgsConstructor @AllArgsConstructor public class EmployeeDocumentResponse { Long id; String documentType; String documentName; String fileName; String contentType; Long fileSize; String documentNumber; LocalDate documentDate; LocalDateTime createdAt; }

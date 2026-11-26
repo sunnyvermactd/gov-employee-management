@@ -1,0 +1,1 @@
+package com.gov.ems.dto.employee; import lombok.*; import java.time.*; @Data @Builder @NoArgsConstructor @AllArgsConstructor public class EmployeeTrainingResponse { Long id; String trainingName; String trainingType; String trainingInstitute; LocalDate fromDate; LocalDate toDate; String certificateNumber; String remarks; }

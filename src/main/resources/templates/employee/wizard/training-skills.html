@@ -1,0 +1,282 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Employee Profile - Training &amp; Skills</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/employee-wizard.css}">
+</head>
+<body>
+<div class="wizard">
+    <div th:replace="~{fragments/profile-header :: profileHeader}"></div>
+
+    <div class="cardx wizard-card">
+        <div class="step-heading">
+            <div>
+                <span class="step-kicker">Step 8 of 13</span>
+                <h4>Training &amp; Skills</h4>
+                <p>Maintain employee training records, certifications and skills.</p>
+            </div>
+        </div>
+
+        <!-- Training records -->
+        <section class="mb-5" th:classappend="${editMode and editSkillId != null} ? 'd-none' : ''">
+            <h6 class="mb-3">Training Records</h6>
+            <div class="table-responsive mb-4">
+                <table class="table table-sm align-middle">
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Institute</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="x : ${trainings}">
+                        <td th:text="${x.trainingName}"></td>
+                        <td th:text="${x.trainingInstitute ?: '-'}"></td>
+                        <td th:text="${x.fromDate ?: '-'}"></td>
+                        <td th:text="${x.toDate ?: '-'}"></td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary"
+                               th:href="@{'/employees/'+${employeeId}+'/profile/training-skills'(editTrainingId=${x.id},editMode=true)}">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(trainings)}">
+                        <td colspan="5" class="text-center text-muted py-3">No training records added yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form id="trainingWizardForm" data-wizard-form th:object="${trainingForm}" method="post"
+                  th:action="@{'/employees/'+${employeeId}+'/profile/training-skills/training'(editMode=${editMode})}">
+                <input type="hidden" th:field="*{recordId}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Training Name <span class="text-danger">*</span></label>
+                        <input class="form-control" th:field="*{trainingName}" placeholder="Training Name *" required data-max-chars="30" maxlength="30">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Training Type</label>
+                        <input class="form-control" th:field="*{trainingType}" placeholder="Training Type" data-max-chars="25" maxlength="25">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Training Institute / Provider</label>
+                        <input class="form-control" th:field="*{trainingInstitute}" placeholder="Training Institute / Provider" data-max-chars="100" maxlength="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-control" th:field="*{fromDate}"
+                               th:min="${employee.dateOfBirth != null ? employee.dateOfBirth.plusDays(1) : null}">
+                        <div class="form-text">Must be after employee's date of birth <span th:text="${employee.dateOfBirth}"></span>.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">To Date</label>
+                        <input type="date" class="form-control" th:field="*{toDate}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Certificate Number</label>
+                        <input class="form-control" th:field="*{certificateNumber}" placeholder="Certificate Number" data-max-chars="20" maxlength="20">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Remarks</label>
+                        <textarea class="form-control" th:field="*{remarks}" rows="2" placeholder="Remarks"></textarea>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-danger me-2" data-clear-form="trainingWizardForm">Clear</button>
+                    <button type="submit" class="btn btn-outline-primary" name="action" value="add">
+                        <span th:text="${editTrainingId != null ? 'Update Training' : 'Add Training'}">Add Training</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Skills -->
+        <section th:classappend="${editMode and editTrainingId != null} ? 'd-none' : ''">
+            <h6 class="mb-3">Skills</h6>
+            <div class="table-responsive mb-4">
+                <table class="table table-sm align-middle">
+                    <thead>
+                    <tr>
+                        <th>Skill</th>
+                        <th>Level</th>
+                        <th>Years of Experience</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="x : ${skills}">
+                        <td th:text="${x.skillName}"></td>
+                        <td th:text="${x.skillLevel ?: '-'}"></td>
+                        <td th:text="${x.yearsOfExperience ?: '-'}"></td>
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary"
+                               th:href="@{'/employees/'+${employeeId}+'/profile/training-skills'(editSkillId=${x.id},editMode=true)}">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(skills)}">
+                        <td colspan="4" class="text-center text-muted py-3">No skills assigned yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <form id="skillWizardForm" data-skill-form th:object="${skillForm}" method="post"
+                  th:action="@{'/employees/'+${employeeId}+'/profile/training-skills/skill'(editMode=${editMode})}">
+                <input type="hidden" th:field="*{recordId}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Skill <span class="text-danger">*</span></label>
+                        <select class="form-select" th:field="*{skillId}" required>
+                            <option value="">Select Skill</option>
+                            <option th:each="x:${skillsMaster}" th:value="${x.id}" th:text="${x.name}" th:data-skill-code="${x.code}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3" id="otherSkillWrap" style="display:none">
+                        <label class="form-label">Other Skills <span class="text-danger">*</span></label>
+                        <input class="form-control" th:field="*{otherSkill}" maxlength="200" placeholder="Enter other skill">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Skill Level</label>
+                        <input class="form-control" th:field="*{skillLevel}" placeholder="Beginner / Intermediate / Expert">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Years of Experience</label>
+                        <input type="number" min="0" class="form-control" th:field="*{yearsOfExperience}">
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-danger me-2" data-clear-form="skillWizardForm">Clear</button>
+                    <button type="submit" class="btn btn-outline-primary"
+                            th:text="${editSkillId != null ? 'Update Skill' : 'Add Skill'}">Add Skill</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="wizard-actions mt-4">
+            <a class="btn btn-outline-secondary" th:href="@{'/employees/'+${employeeId}+'/profile/qualifications'}">Previous</a>
+            <button type="submit" form="trainingWizardForm" name="action" value="continue"
+                    class="btn btn-primary" data-next-button th:data-next-url="${editMode ? '/employees/' + employeeId + '/profile/training-skills?editMode=true' : '/employees/' + employeeId + '/profile/bank-details'}">
+                Save &amp; Continue
+                <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: scripts}"></div>
+<script th:src="@{/js/profile-photo.js?v=20260812-4}"></script>
+<script th:src="@{/js/employee-wizard.js?v=20260817-1}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const trainingForm = document.getElementById('trainingWizardForm');
+    const skillForm = document.getElementById('skillWizardForm');
+    const continueButton = document.querySelector('[data-next-button]');
+
+    if (!trainingForm || !skillForm || !continueButton) return;
+
+    const trainingHasData = () => {
+        const name = trainingForm.querySelector('[name="trainingName"]');
+        const recordId = trainingForm.querySelector('[name="recordId"]');
+        return Boolean((name && name.value.trim()) || (recordId && recordId.value));
+    };
+
+    const skillHasData = () => {
+        const skillId = skillForm.querySelector('[name="skillId"]');
+        const recordId = skillForm.querySelector('[name="recordId"]');
+        return Boolean((skillId && skillId.value) || (recordId && recordId.value));
+    };
+
+    const submitTraining = () => {
+        trainingForm.requestSubmit(
+            trainingForm.querySelector('button[name="action"][value="continue"]')
+        );
+    };
+
+    continueButton.addEventListener('click', async (event) => {
+        event.preventDefault();
+
+        const hasTraining = trainingHasData();
+        const hasSkill = skillHasData();
+
+        // If the user has entered Training data, keep the existing native
+        // validation and let the existing server endpoint perform the save.
+        if (hasTraining && !trainingForm.checkValidity()) {
+            trainingForm.reportValidity();
+            return;
+        }
+
+        // If Skill data exists, validate and persist it through the existing
+        // endpoint before continuing to the next profile section.
+        if (hasSkill && !skillForm.checkValidity()) {
+            skillForm.reportValidity();
+            return;
+        }
+
+        continueButton.disabled = true;
+        continueButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving &amp; continuing...';
+
+        try {
+            if (hasSkill) {
+                const response = await fetch(skillForm.action, {
+                    method: 'POST',
+                    body: new FormData(skillForm),
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok || !response.redirected) {
+                    throw new Error('Unable to save Skill. Please correct the Skill details and try again.');
+                }
+            }
+
+            if (hasTraining) {
+                // Submit the training form normally so the server performs
+                // its existing validation, persistence and final redirect.
+                submitTraining();
+                return;
+            }
+
+            // There is no Training record to save. If a Skill was saved above,
+            // continue directly to the next section instead of forcing the
+            // required Training Name field to be populated unnecessarily.
+            window.location.href = continueButton.dataset.nextUrl;
+        } catch (error) {
+            continueButton.disabled = false;
+            continueButton.innerHTML = 'Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>';
+            alert(error.message || 'Unable to save Training & Skill.');
+        }
+    });
+
+    const select = document.querySelector('#skillWizardForm [name="skillId"]');
+    const wrap = document.getElementById('otherSkillWrap');
+    const input = document.querySelector('#skillWizardForm [name="otherSkill"]');
+
+    function toggleOther() {
+        const option = select && select.options[select.selectedIndex];
+        const isOther = option && option.dataset.skillCode === 'OTHERS';
+        if (wrap) wrap.style.display = isOther ? '' : 'none';
+        if (input) {
+            input.required = !!isOther;
+            if (!isOther) input.value = '';
+        }
+    }
+
+    if (select) {
+        select.addEventListener('change', toggleOther);
+        toggleOther();
+    }
+});
+</script>
+<script th:src="@{/js/character-limits.js?v=20261119-1}"></script>
+</body>
+</html>

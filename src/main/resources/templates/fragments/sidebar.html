@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <div th:fragment="sidebar(activeMenu)" class="sidebar">
     <div class="mb-4 text-muted small fw-semibold text-uppercase px-3">Main Menu</div>
@@ -14,13 +14,39 @@
                 <i class="bi bi-people-fill"></i> Employee Profiles
             </a>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" sec:authorize="hasRole('OFFICE_ADMIN_CREATER')">
             <a class="nav-link" th:classappend="${activeMenu == 'add-employee'} ? 'active'" th:href="@{/employees/new}">
                 <i class="bi bi-person-plus-fill"></i> Add Profile
             </a>
         </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('DEPARTMENT_ADMIN','SUPER_ADMIN','OFFICE_ADMIN_CREATER','OFFICE_ADMIN_APPROVER')">
+            <a class="nav-link" th:href="@{/reports/retirement}"><i class="bi bi-calendar2-week"></i> Retirement Report</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('DEPARTMENT_ADMIN','SUPER_ADMIN','OFFICE_ADMIN_CREATER','OFFICE_ADMIN_APPROVER')">
+            <a class="nav-link" th:classappend="${activeMenu == 'salary'} ? 'active'" th:href="@{/salary}"><i class="bi bi-cash-stack"></i> Monthly Salary</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('DEPARTMENT_ADMIN','OFFICE_ADMIN_CREATER','OFFICE_ADMIN_APPROVER','SUPER_ADMIN')">
+            <a class="nav-link" th:classappend="${activeMenu == 'transfer'} ? 'active'" th:href="@{/transfers}">
+                <i class="bi bi-arrow-left-right"></i> Transfer
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('OFFICE_ADMIN_APPROVER')">
+            <a class="nav-link" th:classappend="${activeMenu == 'OFFICE_ADMIN_APPROVER'} ? 'active'" th:href="@{/OFFICE_ADMIN_APPROVER/requests}">
+                <i class="bi bi-check2-square"></i> Office Admin Approver Dashboard
+            </a>
+        </li>
 
-        <th:block th:if="${user != null && user.roleCode == 'SUPER_ADMIN'}">
+        <li class="nav-item" sec:authorize="hasAnyRole('EMPLOYEE','OFFICE_ADMIN_CREATER','OFFICE_ADMIN_APPROVER')">
+            <a class="nav-link" th:classappend="${activeMenu == 'leaves'} ? 'active'" th:href="@{/leaves}"><i class="bi bi-calendar-check"></i> Leave Management</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('OFFICE_ADMIN_CREATER')">
+            <a class="nav-link" th:classappend="${activeMenu == 'leave-master'} ? 'active'" th:href="@{/leaves/master}"><i class="bi bi-journal-plus"></i> Leave Master</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('OFFICE_ADMIN_APPROVER')">
+            <a class="nav-link" th:classappend="${activeMenu == 'leave-approvals'} ? 'active'" th:href="@{/leaves/approvals}"><i class="bi bi-clipboard-check"></i> Leave Approvals</a>
+        </li>
+        <th:block sec:authorize="hasRole('SUPER_ADMIN')">
+            <li class="nav-item"><a class="nav-link" th:classappend="${activeMenu == 'homepage'} ? 'active'" th:href="@{/admin/homepage}"><i class="bi bi-link-45deg"></i> Homepage Content</a></li>
             <div class="mt-4 mb-2 text-muted small fw-semibold text-uppercase px-3">System Admin</div>
             <li class="nav-item">
                 <a class="nav-link" th:classappend="${activeMenu == 'approvals'} ? 'active'" th:href="@{/admin/approvals}">
@@ -28,8 +54,13 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" th:classappend="${activeMenu == 'departments'} ? 'active'" th:href="@{/admin/departments}">
-                    <i class="bi bi-building"></i> Departments
+                <a class="nav-link" th:classappend="${activeMenu == 'audit'} ? 'active'" th:href="@{/admin/audit}">
+                    <i class="bi bi-clock-history"></i> Audit History
+                </a>
+            </li>
+            <li class="nav-item" data-menu="all-masters">
+                <a class="nav-link" th:classappend="${activeMenu == 'masters'} ? 'active'" th:href="@{/admin/masters}">
+                    <i class="bi bi-database-gear"></i> All Masters
                 </a>
             </li>
         </th:block>

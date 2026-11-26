@@ -1,0 +1,1 @@
+package com.gov.ems.repository; import com.gov.ems.entity.EmployeeSkill; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface EmployeeSkillRepository extends JpaRepository<EmployeeSkill,Long>{ List<EmployeeSkill> findByEmployeeId(Long employeeId); boolean existsByEmployeeIdAndSkillId(Long employeeId, Long skillId); }

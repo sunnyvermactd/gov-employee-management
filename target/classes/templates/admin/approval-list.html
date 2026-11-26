@@ -1,73 +1,143 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/header :: head('Department Admin Approvals')}"></head>
+<head th:replace="~{fragments/header :: head('Office Admin Creator / Office Admin Approver Signup Approvals')}"></head>
 <body>
-
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-
 <div class="app-wrapper">
     <div th:replace="~{fragments/sidebar :: sidebar('approvals')}"></div>
-
     <main class="main-content">
         <div th:replace="~{fragments/alerts :: alerts}"></div>
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
             <div>
-                <h3 class="fw-bold mb-1">Department Admin Registration Approvals</h3>
-                <p class="text-muted small mb-0">Approve or Reject Department Admin registration requests</p>
+                <h3 class="fw-bold mb-1">Registration Approvals</h3>
+                <p class="text-muted small mb-0">Review registration requests. Rejected or deleted applicants may submit again.</p>
+            </div>
+            <div class="input-group" style="max-width:360px;">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input id="approvalGlobalSearch" type="search" class="form-control" placeholder="Search all approvals..." autocomplete="off">
+                <button id="clearApprovalSearch" class="btn btn-outline-secondary" type="button" title="Clear search"><i class="bi bi-x-lg"></i></button>
             </div>
         </div>
 
         <div class="card-custom p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="text-muted small"><span id="approvalVisibleCount">0</span> visible request(s)</div>
+                <div class="text-muted small">Click a sortable heading to toggle ascending / descending order.</div>
+            </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table id="approvalTable" class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                     <tr>
-                        <th>ID</th>
+                        <th><button type="button" class="btn btn-link p-0 fw-bold text-dark sort-btn" data-sort-index="0">ID <i class="bi bi-arrow-down-up sort-icon"></i></button></th>
                         <th>Applicant Name</th>
                         <th>Email</th>
                         <th>Mobile</th>
-                        <th>Department Requested</th>
-                        <th>Status</th>
+                        <th><button type="button" class="btn btn-link p-0 fw-bold text-dark sort-btn" data-sort-index="4">Type <i class="bi bi-arrow-down-up sort-icon"></i></button></th>
+                        <th><button type="button" class="btn btn-link p-0 fw-bold text-dark sort-btn" data-sort-index="5">Office <i class="bi bi-arrow-down-up sort-icon"></i></button></th>
+                        <th><button type="button" class="btn btn-link p-0 fw-bold text-dark sort-btn" data-sort-index="6">Account Type <i class="bi bi-arrow-down-up sort-icon"></i></button></th>
+                        <th><button type="button" class="btn btn-link p-0 fw-bold text-dark sort-btn" data-sort-index="7">Status <i class="bi bi-arrow-down-up sort-icon"></i></button></th>
                         <th>Submitted Date</th>
                         <th>Actions</th>
                     </tr>
                     </thead>
-                    <tbody>
-                    <tr th:each="app : ${approvals}">
+                    <tbody id="approvalTableBody">
+                    <tr th:each="app : ${approvals}" class="approval-row">
                         <td th:text="${app.id}">1</td>
                         <td class="fw-semibold" th:text="${app.userFullName}">Full Name</td>
                         <td th:text="${app.userEmail}">email@example.com</td>
                         <td th:text="${app.userMobileNo}">9876543210</td>
-                        <td><span class="badge bg-primary" th:text="${app.departmentName}">IT Department</span></td>
-                        <td>
-                            <span class="badge-status" th:classappend="${app.status}" th:text="${app.status}">PENDING</span>
-                        </td>
+                        <td><span class="badge bg-secondary" th:text="${app.officeType != null and !#strings.isEmpty(app.officeType) ? app.officeType : '-'}">ZONE</span></td>
+                        <td><span class="badge bg-primary" th:text="${app.officeName != null and !#strings.isEmpty(app.officeName) ? app.officeName : '-'}">Tinsukia</span></td>
+                        <td><span class="badge bg-info text-dark" th:text="${app.accountType != null and !#strings.isEmpty(app.accountType) ? app.accountType : '-'}">Office Admin Creator</span></td>
+                        <td><span class="badge-status" th:classappend="${app.status}" th:text="${app.status}">PENDING</span>
+                            <span th:if="${app.otpBypassed}" class="badge bg-warning text-dark d-block mt-1">Signup OTP bypassed</span></td>
                         <td th:text="${#temporals.format(app.createdAt, 'dd-MMM-yyyy HH:mm')}">Date</td>
                         <td>
-                            <div class="d-flex gap-1" th:if="${app.status.name() == 'PENDING'}">
+                            <div class="d-flex align-items-center gap-1 flex-nowrap">
                                 <form th:action="@{'/admin/approvals/' + ${app.id} + '/approve'}" method="post">
-                                    <button type="submit" class="btn btn-sm btn-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Approve</button>
+                                    <button type="submit" th:disabled="${app.status.name() != 'PENDING'}" class="btn btn-sm btn-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Approve</button>
                                 </form>
                                 <form th:action="@{'/admin/approvals/' + ${app.id} + '/reject'}" method="post">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold"><i class="bi bi-x-circle-fill me-1"></i> Reject</button>
+                                    <button type="submit" th:disabled="${app.status.name() != 'PENDING'}" class="btn btn-sm btn-outline-danger fw-semibold"><i class="bi bi-x-circle-fill me-1"></i>Reject</button>
+                                </form>
+                                <form th:action="@{'/admin/approvals/' + ${app.id} + '/delete'}" method="post" onsubmit="return confirm('Delete this approval request?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold"><i class="bi bi-trash me-1"></i>Delete</button>
+                                </form>
+                                <form th:action="@{'/admin/approvals/' + ${app.id} + '/approve-without-otp'}" method="post"
+                                      onsubmit="return confirm('Approve this registration WITHOUT signup OTP verification? This action will be audited.')">
+                                    <button type="submit" th:disabled="${app.status.name() != 'PENDING'}" class="btn btn-sm btn-outline-primary fw-semibold">
+                                        <i class="bi bi-shield-check me-1"></i>Approve without OTP
+                                    </button>
                                 </form>
                             </div>
-                            <span th:if="${app.status.name() != 'PENDING'}" class="text-muted small" th:text="'By: ' + ${app.approvedByName != null ? app.approvedByName : 'Admin'}">Completed</span>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(approvals)}">
-                        <td colspan="8" class="text-center text-muted py-4">No registration approval requests found.</td>
-                    </tr>
+                    <tr id="approvalNoResults" style="display:none"><td colspan="10" class="text-center text-muted py-4">No matching approval requests found.</td></tr>
+                    <tr th:if="${#lists.isEmpty(approvals)}" id="approvalEmpty"><td colspan="10" class="text-center text-muted py-4">No registration approval requests found.</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
-
     </main>
 </div>
-
 <div th:replace="~{fragments/footer :: footer}"></div>
 <div th:replace="~{fragments/footer :: scripts}"></div>
+<script>
+(() => {
+    const tableBody = document.getElementById('approvalTableBody');
+    const search = document.getElementById('approvalGlobalSearch');
+    const clear = document.getElementById('clearApprovalSearch');
+    const count = document.getElementById('approvalVisibleCount');
+    const noResults = document.getElementById('approvalNoResults');
+    if (!tableBody || !search) return;
+
+    const rows = () => Array.from(tableBody.querySelectorAll('tr.approval-row'));
+    const normalize = v => (v || '').toString().trim().toLowerCase();
+
+    function applySearch() {
+        const term = normalize(search.value);
+        let visible = 0;
+        rows().forEach(row => {
+            const match = !term || normalize(row.innerText).includes(term);
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+        if (count) count.textContent = visible;
+        if (noResults) noResults.style.display = (!visible && rows().length) ? '' : 'none';
+    }
+
+    document.querySelectorAll('.sort-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const index = Number(button.dataset.sortIndex);
+            const current = button.dataset.direction || 'desc';
+            const direction = current === 'asc' ? 'desc' : 'asc';
+            document.querySelectorAll('.sort-btn').forEach(b => {
+                b.dataset.direction = '';
+                const icon = b.querySelector('.sort-icon');
+                if (icon) icon.className = 'bi bi-arrow-down-up sort-icon';
+            });
+            button.dataset.direction = direction;
+            const icon = button.querySelector('.sort-icon');
+            if (icon) icon.className = direction === 'asc' ? 'bi bi-sort-up sort-icon' : 'bi bi-sort-down sort-icon';
+
+            rows().sort((a,b) => {
+                const av = normalize(a.cells[index]?.innerText);
+                const bv = normalize(b.cells[index]?.innerText);
+                const an = Number(av.replace(/[^0-9.-]/g,''));
+                const bn = Number(bv.replace(/[^0-9.-]/g,''));
+                let result;
+                if (av !== '' && bv !== '' && Number.isFinite(an) && Number.isFinite(bn) && !/[a-z]/i.test(av + bv)) result = an - bn;
+                else result = av.localeCompare(bv, undefined, {numeric:true, sensitivity:'base'});
+                return direction === 'asc' ? result : -result;
+            }).forEach(row => tableBody.appendChild(row));
+            applySearch();
+        });
+    });
+
+    search.addEventListener('input', applySearch);
+    clear.addEventListener('click', () => { search.value=''; applySearch(); search.focus(); });
+    applySearch();
+})();
+</script>
 </body>
 </html>
